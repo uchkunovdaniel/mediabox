@@ -12,7 +12,7 @@ Netflix, HBO Max, SkyShowtime and the rest open full screen as their own website
 
 You need a 64-bit laptop, a USB stick of 8 GB or more, and an internet connection.
 
-**1. Make the USB stick.** Download [Debian 13 with Xfce](https://www.debian.org/CD/live/) (choose **Live Xfce**) and write it to the stick with [balenaEtcher](https://etcher.balena.io). This erases the stick.
+**1. Make the USB stick.** Download [Debian 13 with Xfce](https://www.debian.org/CD/live/) (choose **Live Xfce**; GNOME works too) and write it to the stick with [balenaEtcher](https://etcher.balena.io). This erases the stick.
 
 **2. Try your services before you erase anything.** Start the laptop from the stick (usually F12, F2 or Esc at power-on). Connect to Wi-Fi, install Google Chrome from google.com/chrome, and play something on Netflix, HBO Max and **SkyShowtime**. HBO Max and SkyShowtime don't list Linux as supported, so this is the moment to find out. If one you need won't play, use Windows instead.
 
@@ -26,7 +26,7 @@ Add `--with-youtube-tv` to get VacuumTube, an unofficial app with YouTube's real
 
 The laptop signs in without a password, so anyone who can reach it can use your streaming accounts. Use `--no-autologin` if that matters.
 
-**Back to the normal desktop:** press Ctrl+Alt+Backspace, then pick Xfce at the sign-in screen. To remove Media Box, run `sudo bash uninstall.sh`.
+**Back to the normal desktop:** press Ctrl+Alt+Backspace, then pick Xfce or GNOME at the sign-in screen. To remove Media Box, run `sudo bash uninstall.sh`.
 
 ## Windows 10 or 11
 

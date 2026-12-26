@@ -1,6 +1,5 @@
 #!/bin/bash
-# Turns Debian 13 with Xfce (64-bit) into a Media Box.
-# Ubuntu-based systems that sign in with LightDM, such as Xubuntu, also work.
+# Turns Debian 13 (64-bit) into a Media Box. Works with the Xfce and GNOME desktops.
 #   sudo bash install.sh                     install, and start it at power-on
 #   sudo bash install.sh --no-autologin      install, but choose "Media Box" at sign-in
 #   sudo bash install.sh --with-youtube-tv   also install VacuumTube, YouTube's TV interface
@@ -24,10 +23,6 @@ user=${SUDO_USER:-}
 command -v apt-get >/dev/null || die "this needs Debian, or a system based on it"
 [ "$(dpkg --print-architecture)" = amd64 ] || die "Google Chrome needs a 64-bit Intel or AMD processor"
 dm=$(cat /etc/X11/default-display-manager 2>/dev/null || true)
-case $dm in
-  ''|*/lightdm) ;;
-  *) die "this system signs in with $(basename "$dm"). Use Debian with Xfce, which uses LightDM" ;;
-esac
 
 step "Installing the basics"
 export DEBIAN_FRONTEND=noninteractive
@@ -47,6 +42,15 @@ if ! command -v google-chrome-stable >/dev/null; then
   curl -fL --retry 3 -o "$tmp/chrome.deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
   chmod 755 "$tmp"
   apt-get install -y -q "$tmp/chrome.deb"
+fi
+
+if [ -n "$dm" ] && [ "$(basename "$dm")" != lightdm ]; then
+  step "Switching the sign-in screen from $(basename "$dm") to LightDM"
+  echo /usr/sbin/lightdm >/etc/X11/default-display-manager
+  dpkg-reconfigure -f noninteractive lightdm # points systemd at the choice above
+  [ "$(basename "$(readlink /etc/systemd/system/display-manager.service)")" = lightdm.service ] || die "could not switch the sign-in screen to LightDM"
+  install -d /usr/local/lib/mediabox
+  basename "$dm" >/usr/local/lib/mediabox/previous-dm # uninstall.sh switches back
 fi
 
 step "Installing Media Box"
@@ -92,6 +96,8 @@ wifi_private=$(private_wifi) || true
 
 step "Done"
 if [ -n "$wifi_private" ]; then
+  command -v nm-connection-editor >/dev/null || apt-get install -y -q nm-connection-editor >/dev/null 2>&1 ||
+    apt-get install -y -q network-manager-gnome >/dev/null 2>&1 || true
   echo "IMPORTANT: these Wi-Fi passwords are saved only for your desktop, so Media Box would be offline:"
   printf '  %s\n' "$wifi_private"
   echo "Before restarting, open Advanced Network Configuration, choose the network, then Wi-Fi Security."

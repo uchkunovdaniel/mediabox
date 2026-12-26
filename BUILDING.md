@@ -30,7 +30,7 @@ You now have `dist/MediaBox`, with a `linux` and a `windows` folder inside. One 
 
 ## 2. Make a Linux USB stick
 
-1. Download [Debian 13 with Xfce](https://www.debian.org/CD/live/). Choose **Live Xfce**, about 4 GB. Debian is light, stable and free.
+1. Download [Debian 13 with Xfce](https://www.debian.org/CD/live/). Choose **Live Xfce**, about 4 GB. Debian is light, stable and free. Already have the GNOME version? That works too, so there's no need to download it again.
 2. Write it to the stick with [balenaEtcher](https://etcher.balena.io).
 
 ## 3. Test your services first
@@ -64,6 +64,8 @@ Copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder,
 
 It installs Chrome and a small window manager, and makes the laptop start straight into Media Box. Your normal desktop stays available.
 
+On GNOME, it also changes the sign-in screen from GDM to LightDM, which Media Box uses to start by itself. `uninstall.sh` changes it back.
+
 If it warns that a Wi-Fi password is saved only for your desktop, follow the steps it shows before you restart. Otherwise Media Box would start without internet.
 
 ## 6. Connect the TV
@@ -82,10 +84,10 @@ Closing the lid doesn't turn the laptop off. Leave space around it so it can coo
 | No sound on the TV | Press Ctrl+Alt+S, open **Configuration**, and choose an HDMI output |
 | Picture only on the laptop | Restart with the TV on and the cable already plugged in |
 | A video won't play | Update Chrome from the normal desktop. If it still fails, the service may block Linux |
-| "This system signs in with gdm3" | The installer needs LightDM, which Debian with Xfce uses. Xubuntu works too |
+| "This system signs in with gdm3" | You have version 0.1.2 or older. Download the [latest one](https://github.com/uchkunovdaniel/mediabox/releases/latest), which handles GNOME |
 | No internet in Media Box | Go to the normal desktop and open **Advanced Network Configuration**. Choose your network, then **Wi-Fi Security**. Click the icon in the password box and pick **Store the password for all users** |
 | "apps.json has a mistake" | Check for a missing comma or quote. The standard apps show until it's fixed |
-| You need the normal desktop | Press Ctrl+Alt+Backspace, then choose Xfce at the sign-in screen |
+| You need the normal desktop | Press Ctrl+Alt+Backspace, then choose Xfce or GNOME at the sign-in screen |
 
 ## How it works
 
