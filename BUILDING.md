@@ -16,7 +16,7 @@ This guide goes from an old laptop to a TV box, starting with the source code. T
 
 ## 1. Build the software
 
-Install [Git](https://git-scm.com/downloads) and [Go](https://go.dev/dl/) 1.24 or newer. On Linux Mint, Ubuntu or Debian, `sudo apt install git golang-go` is enough: Go fetches a newer version of itself if it needs one.
+Install [Git](https://git-scm.com/downloads) and [Go](https://go.dev/dl/) 1.24 or newer. On Debian or Ubuntu, `sudo apt install git golang-go` is enough: Go fetches a newer version of itself if it needs one.
 
     git clone https://github.com/uchkunovdaniel/mediabox.git
     cd mediabox
@@ -30,26 +30,26 @@ You now have `dist/MediaBox`, with a `linux` and a `windows` folder inside. One 
 
 ## 2. Make a Linux USB stick
 
-1. Download [Linux Mint, Xfce edition](https://linuxmint.com/download.php).
+1. Download [Debian 13 with Xfce](https://www.debian.org/CD/live/). Choose **Live Xfce**, about 4 GB. Debian is light, stable and free.
 2. Write it to the stick with [balenaEtcher](https://etcher.balena.io).
 
 ## 3. Test your services first
 
 1. Put the stick in the laptop, turn it on, and open the boot menu. The key is usually F12, F9, F2 or Esc.
-2. Choose the USB stick. Mint starts without changing anything on the laptop.
+2. Choose the USB stick. Choose the **Live system** entry. Debian starts without changing anything on the laptop. If it asks for a password, it's `live`.
 3. Connect to Wi-Fi and install [Google Chrome](https://www.google.com/chrome/).
 4. Sign in to each service you pay for and **play something**.
 
 HBO Max and SkyShowtime don't list Linux as supported. If one you need won't play, stop here and use Windows.
 
-## 4. Install Linux Mint
+## 4. Install Debian
 
 **This erases the laptop.** Copy off anything you want to keep.
 
-1. Open **Install Linux Mint** on the desktop and follow the steps.
-2. Tick the option to install multimedia codecs.
-3. Restart, take out the stick, and connect to Wi-Fi.
-4. Run the Update Manager once.
+1. Open **Install Debian** on the desktop and follow the steps.
+2. Restart, take out the stick, and sign in.
+3. Connect to Wi-Fi.
+4. Open a terminal and install the latest updates: `sudo apt update && sudo apt full-upgrade`.
 
 ## 5. Install Media Box
 
@@ -63,6 +63,8 @@ Copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder,
 | `--no-autologin` | Asks for your password at start-up. Without this, anyone at the laptop can use your accounts |
 
 It installs Chrome and a small window manager, and makes the laptop start straight into Media Box. Your normal desktop stays available.
+
+If it warns that a Wi-Fi password is saved only for your desktop, follow the steps it shows before you restart. Otherwise Media Box would start without internet.
 
 ## 6. Connect the TV
 
@@ -80,7 +82,8 @@ Closing the lid doesn't turn the laptop off. Leave space around it so it can coo
 | No sound on the TV | Press Ctrl+Alt+S, open **Configuration**, and choose an HDMI output |
 | Picture only on the laptop | Restart with the TV on and the cable already plugged in |
 | A video won't play | Update Chrome from the normal desktop. If it still fails, the service may block Linux |
-| "This system signs in with gdm3" | The installer needs LightDM, which Linux Mint Xfce uses |
+| "This system signs in with gdm3" | The installer needs LightDM, which Debian with Xfce uses. Xubuntu works too |
+| No internet in Media Box | Go to the normal desktop and open **Advanced Network Configuration**. Choose your network, then **Wi-Fi Security**. Click the icon in the password box and pick **Store the password for all users** |
 | "apps.json has a mistake" | Check for a missing comma or quote. The standard apps show until it's fixed |
 | You need the normal desktop | Press Ctrl+Alt+Backspace, then choose Xfce at the sign-in screen |
 

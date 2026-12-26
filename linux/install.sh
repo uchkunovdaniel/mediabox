@@ -1,5 +1,6 @@
 #!/bin/bash
-# Turns Linux Mint, Debian or Ubuntu (64-bit) into a Media Box.
+# Turns Debian 13 with Xfce (64-bit) into a Media Box.
+# Ubuntu-based systems that sign in with LightDM, such as Xubuntu, also work.
 #   sudo bash install.sh                     install, and start it at power-on
 #   sudo bash install.sh --no-autologin      install, but choose "Media Box" at sign-in
 #   sudo bash install.sh --with-youtube-tv   also install VacuumTube, YouTube's TV interface
@@ -20,12 +21,12 @@ step() { printf '\n==> %s\n' "$*"; }
 [ "$(id -u)" = 0 ] || die "run it with sudo: sudo bash install.sh"
 user=${SUDO_USER:-}
 { [ -n "$user" ] && [ "$user" != root ]; } || die "run it with sudo from your normal account, not as root"
-command -v apt-get >/dev/null || die "this needs Linux Mint, Debian or Ubuntu"
+command -v apt-get >/dev/null || die "this needs Debian, or a system based on it"
 [ "$(dpkg --print-architecture)" = amd64 ] || die "Google Chrome needs a 64-bit Intel or AMD processor"
 dm=$(cat /etc/X11/default-display-manager 2>/dev/null || true)
 case $dm in
   ''|*/lightdm) ;;
-  *) die "this system signs in with $(basename "$dm"). Use Linux Mint Xfce or a minimal Debian, which use LightDM" ;;
+  *) die "this system signs in with $(basename "$dm"). Use Debian with Xfce, which uses LightDM" ;;
 esac
 
 step "Installing the basics"
@@ -76,5 +77,24 @@ else
   rm -f /etc/lightdm/lightdm.conf.d/90-mediabox.conf
 fi
 
+# Wi-Fi passwords kept in the desktop's keyring can't be read in the Media Box session.
+private_wifi() {
+  local id type flags
+  nmcli -t -f UUID,TYPE connection show 2>/dev/null | while IFS=: read -r id type; do
+    [ "$type" = 802-11-wireless ] || continue
+    flags=$(nmcli -g 802-11-wireless-security.psk-flags connection show "$id" </dev/null 2>/dev/null) || continue
+    if [ -n "$flags" ] && [ "${flags%% *}" != 0 ]; then
+      nmcli -g connection.id connection show "$id" </dev/null
+    fi
+  done
+}
+wifi_private=$(private_wifi) || true
+
 step "Done"
+if [ -n "$wifi_private" ]; then
+  echo "IMPORTANT: these Wi-Fi passwords are saved only for your desktop, so Media Box would be offline:"
+  printf '  %s\n' "$wifi_private"
+  echo "Before restarting, open Advanced Network Configuration, choose the network, then Wi-Fi Security."
+  echo "Click the icon inside the password box and pick \"Store the password for all users\"."
+fi
 echo "Restart the laptop to start your Media Box: sudo reboot"

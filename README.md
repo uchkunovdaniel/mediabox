@@ -12,11 +12,11 @@ Netflix, HBO Max, SkyShowtime and the rest open full screen as their own website
 
 You need a 64-bit laptop, a USB stick of 8 GB or more, and an internet connection.
 
-**1. Make the USB stick.** Download [Linux Mint, Xfce edition](https://linuxmint.com/download.php) and write it to the stick with [balenaEtcher](https://etcher.balena.io). This erases the stick.
+**1. Make the USB stick.** Download [Debian 13 with Xfce](https://www.debian.org/CD/live/) (choose **Live Xfce**) and write it to the stick with [balenaEtcher](https://etcher.balena.io). This erases the stick.
 
 **2. Try your services before you erase anything.** Start the laptop from the stick (usually F12, F2 or Esc at power-on). Connect to Wi-Fi, install Google Chrome from google.com/chrome, and play something on Netflix, HBO Max and **SkyShowtime**. HBO Max and SkyShowtime don't list Linux as supported, so this is the moment to find out. If one you need won't play, use Windows instead.
 
-**3. Install Mint** with the icon on its desktop. This erases the laptop, so copy off anything you want to keep first.
+**3. Install Debian** with the icon on its desktop. This erases the laptop, so copy off anything you want to keep first.
 
 **4. Install Media Box.** Copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder, and run:
 
