@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <focus><focusNew>yes</focusNew><focusLast>yes</focusLast></focus>
+  <desktops><number>1</number><popupTime>0</popupTime></desktops>
+  <keyboard>
+    <keybind key="F1"><action name="Execute"><command>mediabox home</command></action></keybind>
+    <keybind key="XF86HomePage"><action name="Execute"><command>mediabox home</command></action></keybind>
+    <keybind key="C-A-h"><action name="Execute"><command>mediabox home</command></action></keybind>
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>pactl set-sink-volume @DEFAULT_SINK@ +5%</command></action></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute"><command>pactl set-sink-volume @DEFAULT_SINK@ -5%</command></action></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute"><command>pactl set-sink-mute @DEFAULT_SINK@ toggle</command></action></keybind>
+    <keybind key="C-A-s"><action name="Execute"><command>pavucontrol</command></action></keybind>
+    <keybind key="C-A-BackSpace"><action name="Exit"><prompt>no</prompt></action></keybind>
+  </keyboard>
+  <mouse>
+    <context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind></context>
+  </mouse>
+  <applications>
+    <application class="*"><decor>no</decor><focus>yes</focus></application>
+    <application class="Pavucontrol"><decor>yes</decor></application>
+  </applications>
+</openbox_config>

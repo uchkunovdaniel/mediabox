@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Media Box
+Comment=TV home screen for streaming
+Exec=/usr/local/lib/mediabox/session
+Type=Application

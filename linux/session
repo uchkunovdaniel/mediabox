@@ -1,0 +1,19 @@
+#!/bin/bash
+# The Media Box login session: a bare window manager and nothing else.
+export MEDIABOX_KIOSK=1
+lib=/usr/local/lib/mediabox
+
+xsetroot -solid '#0c1020'
+xset s 1800 1800 +dpms dpms 1800 1800 1800 # screen off after 30 idle minutes; video playback holds it on
+"$lib/tv-setup" &
+unclutter -idle 2 &
+
+(
+  sleep 1
+  while true; do
+    mediabox
+    sleep 2 # restart if it ever closes
+  done
+) &
+
+exec openbox --config-file "$lib/rc.xml"

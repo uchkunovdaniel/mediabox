@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Media Box</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="wall" aria-hidden="true"></canvas>
+<div id="dim" aria-hidden="true"></div>
+
+<header id="bar">
+  <button id="status" aria-haspopup="menu" aria-expanded="false" aria-controls="panel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8M7.2 6.6a7.5 7.5 0 1 0 9.6 0"/></svg>
+    <time id="clock"></time>
+  </button>
+</header>
+
+<main id="stage">
+  <div id="hello"><p id="date"></p><h1 id="greeting"></h1></div>
+  <div id="dock"><div id="frost" aria-hidden="true"><canvas id="blur"></canvas></div></div>
+  <div id="grid" role="group" aria-label="Apps"></div>
+</main>
+
+<div id="panel" role="menu" aria-label="Menu" inert>
+  <button role="menuitem" id="look"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>Appearance<span id="lookname"></span></button>
+  <hr>
+  <button role="menuitem" data-power="sleep"><svg viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/></svg>Sleep</button>
+  <button role="menuitem" data-power="restart"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M17.5 3v4.5H13"/></svg>Restart</button>
+  <button role="menuitem" data-power="shutdown"><svg viewBox="0 0 24 24"><path d="M12 3.5v8M7.2 6.6a7.5 7.5 0 1 0 9.6 0"/></svg>Shut Down</button>
+  <button role="menuitem" data-power="exit" id="exit"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H4zM9 20h6"/></svg>Exit to Desktop</button>
+</div>
+
+<div id="splash" aria-hidden="true"></div>
+<p id="hint">Press <b>Home</b> or <b>F1</b> to come back</p>
+<div id="toast" role="alert"></div>
+<script src="app.js"></script>
+</body>
+</html>

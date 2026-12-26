@@ -1,0 +1,2 @@
+#!/bin/sh
+exec flatpak run --die-with-parent rocks.shy.VacuumTube "$@"

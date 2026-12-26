@@ -1,0 +1,116 @@
+# Build your own Media Box
+
+This guide goes from an old laptop to a TV box, starting with the source code. If someone already gave you a `MediaBox` folder, skip to [step 2](#2-make-a-linux-usb-stick).
+
+> **Before you start:** the installer has been tested on clean Debian 13 and Ubuntu 24.04 systems, and the home screen on a virtual display. It has not been tested on every laptop, or with paid streaming accounts. Step 3 lets you check your services before you erase anything.
+
+## What you need
+
+| Item | Notes |
+|---|---|
+| Old laptop | 64-bit Intel or AMD processor |
+| HDMI cable and a TV | Or an adapter, if the laptop has another video port |
+| USB stick, 8 GB or more | It will be erased |
+| Air mouse remote, or a small keyboard with a touchpad | Streaming sites are made for a mouse |
+| Another computer | To build Media Box and make the USB stick |
+
+## 1. Build the software
+
+Install [Git](https://git-scm.com/downloads) and [Go](https://go.dev/dl/) 1.24 or newer. On Linux Mint, Ubuntu or Debian, `sudo apt install git golang-go` is enough: Go fetches a newer version of itself if it needs one.
+
+    git clone https://github.com/uchkunovdaniel/mediabox.git
+    cd mediabox
+    bash build.sh
+
+On Windows, run these in Git Bash, which comes with Git.
+
+You now have `dist/MediaBox`, with a `linux` and a `windows` folder inside. One build makes both, whichever computer you use. Copy `MediaBox` to a second USB stick, or anywhere the laptop can download it from.
+
+**Prefer to keep Windows on the laptop?** Follow the Windows section of the [README](README.md#windows-10-or-11), then go to step 6.
+
+## 2. Make a Linux USB stick
+
+1. Download [Linux Mint, Xfce edition](https://linuxmint.com/download.php).
+2. Write it to the stick with [balenaEtcher](https://etcher.balena.io).
+
+## 3. Test your services first
+
+1. Put the stick in the laptop, turn it on, and open the boot menu. The key is usually F12, F9, F2 or Esc.
+2. Choose the USB stick. Mint starts without changing anything on the laptop.
+3. Connect to Wi-Fi and install [Google Chrome](https://www.google.com/chrome/).
+4. Sign in to each service you pay for and **play something**.
+
+HBO Max and SkyShowtime don't list Linux as supported. If one you need won't play, stop here and use Windows.
+
+## 4. Install Linux Mint
+
+**This erases the laptop.** Copy off anything you want to keep.
+
+1. Open **Install Linux Mint** on the desktop and follow the steps.
+2. Tick the option to install multimedia codecs.
+3. Restart, take out the stick, and connect to Wi-Fi.
+4. Run the Update Manager once.
+
+## 5. Install Media Box
+
+Copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder, and run:
+
+    sudo bash install.sh
+
+| Option | What it does |
+|---|---|
+| `--with-youtube-tv` | Adds VacuumTube, an unofficial app with YouTube's TV interface |
+| `--no-autologin` | Asks for your password at start-up. Without this, anyone at the laptop can use your accounts |
+
+It installs Chrome and a small window manager, and makes the laptop start straight into Media Box. Your normal desktop stays available.
+
+## 6. Connect the TV
+
+1. Plug in the HDMI cable, then restart: `sudo reboot`.
+2. Media Box should appear on the TV, with sound through the TV.
+3. Open each service once and sign in. It stays signed in.
+4. Press F1, or Home on the remote, to come back.
+
+Closing the lid doesn't turn the laptop off. Leave space around it so it can cool.
+
+## If something goes wrong
+
+| Problem | Try this |
+|---|---|
+| No sound on the TV | Press Ctrl+Alt+S, open **Configuration**, and choose an HDMI output |
+| Picture only on the laptop | Restart with the TV on and the cable already plugged in |
+| A video won't play | Update Chrome from the normal desktop. If it still fails, the service may block Linux |
+| "This system signs in with gdm3" | The installer needs LightDM, which Linux Mint Xfce uses |
+| "apps.json has a mistake" | Check for a missing comma or quote. The standard apps show until it's fixed |
+| You need the normal desktop | Press Ctrl+Alt+Backspace, then choose Xfce at the sign-in screen |
+
+## How it works
+
+Media Box is one small Go program with no outside libraries.
+
+- It serves the home screen to a full-screen Chrome window, at an address only the laptop itself can reach.
+- Choosing a tile opens that service in a second Chrome window. Going home closes it, so only one app uses memory at a time.
+- Requests to open apps or shut down need a special header, so a website you visit can't control the box.
+
+| File | Purpose |
+|---|---|
+| `apps.json` | The standard list of apps |
+| `ui/` | The home screen: layout, themes and animation |
+| `main.go`, `server.go` | Start-up and the local server |
+| `browser.go` | Finding Chrome or Edge, opening and closing apps |
+| `config.go` | Reading and checking `apps.json` |
+| `system_unix.go`, `system_windows.go` | Power controls, and the Home key on Windows |
+| `linux/`, `windows/` | Installers and session files |
+
+## Working on the code
+
+Run the home screen in any browser, with its own settings folder:
+
+    go run . -no-browser -config ./dev-config
+
+Then open <http://127.0.0.1:47800>. Add `?theme=light` or `?sky=night` to preview a look (`dawn`, `day`, `dusk` or `night`). Choosing a tile here opens a real full-screen browser window.
+
+Run the tests:
+
+    go test ./...
+    bash linux_test.sh
