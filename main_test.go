@@ -54,7 +54,7 @@ func TestGuard(t *testing.T) {
 func TestConfig(t *testing.T) {
 	dir := t.TempDir()
 	c, err := loadConfig(dir)
-	if err != nil || len(c.Apps) != 10 {
+	if err != nil || len(c.Apps) != 11 {
 		t.Fatalf("first run: %v %v", c, err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "apps.json")); err != nil {
@@ -64,7 +64,7 @@ func TestConfig(t *testing.T) {
 		`{"apps":[{"id":"a","name":"A","url":"https://a.b"},{"id":"a","name":"B","url":"https://a.b"}]}`} {
 		os.WriteFile(filepath.Join(dir, "apps.json"), []byte(bad), 0o644)
 		c, err := loadConfig(dir)
-		if err == nil || c == nil || len(c.Apps) != 10 {
+		if err == nil || c == nil || len(c.Apps) != 11 {
 			t.Errorf("%s: want fallback with a warning, got %v", bad, err)
 		}
 	}

@@ -11,6 +11,8 @@
     { "id": "prime", "name": "Prime Video", "url": "https://www.primevideo.com", "label": "prime video", "style": "rounded", "color": "#ffffff", "background": "linear-gradient(160deg,#2a8bff,#0a4fd6)",
       "dark": { "color": "#6db4ff", "background": "linear-gradient(160deg,#10284a,#081427)" } },
     { "id": "appletv", "name": "Apple TV", "url": "https://tv.apple.com", "label": "Apple TV", "style": "light", "color": "#ffffff", "background": "linear-gradient(160deg,#48484c,#111113)" },
+    { "id": "applemusic", "name": "Apple Music", "url": "https://music.apple.com", "label": "Apple Music", "style": "light", "color": "#ffffff", "background": "linear-gradient(160deg,#fb5c74,#fa233b)",
+      "dark": { "color": "#ff6b81", "background": "linear-gradient(160deg,#3d1119,#1d070b)" } },
     { "id": "spotify", "name": "Spotify", "url": "https://open.spotify.com", "label": "Spotify", "style": "rounded", "color": "#06210f", "background": "linear-gradient(160deg,#3be477,#17a34a)",
       "dark": { "color": "#3be477", "background": "linear-gradient(160deg,#14301f,#0a1810)" } },
     { "id": "twitch", "name": "Twitch", "url": "https://www.twitch.tv", "label": "twitch", "style": "heavy", "color": "#ffffff", "background": "linear-gradient(160deg,#a970ff,#6a2fe0)",
