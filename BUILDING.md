@@ -1,6 +1,6 @@
 # Build your own Media Box
 
-This guide goes from an old laptop to a TV box, starting with the source code. If someone already gave you a `MediaBox` folder, skip to [step 2](#2-make-a-linux-usb-stick).
+This guide goes from an old laptop to a TV box, starting with the source code. To skip building, download [MediaBox.zip](https://github.com/uchkunovdaniel/mediabox/releases/latest/download/MediaBox.zip), unzip it, and go to [step 2](#2-make-a-linux-usb-stick).
 
 > **Before you start:** the installer has been tested on clean Debian 13 and Ubuntu 24.04 systems, and the home screen on a virtual display. It has not been tested on every laptop, or with paid streaming accounts. Step 3 lets you check your services before you erase anything.
 

@@ -4,7 +4,7 @@ A TV home screen for an old laptop. Runs on lightweight Linux or on Windows.
 
 ![The Media Box home screen in its dark theme](preview.png)
 
-**Building one from scratch? Follow [the step-by-step guide](BUILDING.md).** The `MediaBox` folder mentioned below is what `bash build.sh` makes.
+**Building one from scratch? Follow [the step-by-step guide](BUILDING.md).** The `MediaBox` folder mentioned below is inside **[MediaBox.zip](https://github.com/uchkunovdaniel/mediabox/releases/latest/download/MediaBox.zip)**.
 
 Netflix, HBO Max, SkyShowtime and the rest open full screen as their own websites, because none of them makes a real Linux app. You stay signed in between uses.
 
@@ -66,6 +66,10 @@ The first five apps sit in the dock. A new one needs only this:
 To give an app different colours in the dark theme, add `"dark": { "color": "#fff", "background": "#111" }`.
 
 For your own artwork, put a 16:9 picture in the `art` folder beside that file and add `"image": "plex.png"`. To open an installed program instead of a website, use `"command": ["program", "option"]`.
+
+## Licence
+
+[MIT](LICENSE). You can use, change and share the code.
 
 ## Names and logos
 
