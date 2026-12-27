@@ -26,6 +26,24 @@ command -v apt-get >/dev/null || die "this needs Debian, or a system based on it
 [ "$(dpkg --print-architecture)" = amd64 ] || die "Google Chrome needs a 64-bit Intel or AMD processor"
 dm=$(cat /etc/X11/default-display-manager 2>/dev/null || true)
 
+# Secure downloads fail when the clock is wrong, as it often is when an old laptop's battery is worn out.
+clock_error() { # how many seconds this clock is off, going by Debian's server; 0 if it can't be asked
+  local there
+  there=$(timeout 10 bash -c 'exec 3<>/dev/tcp/deb.debian.org/80
+    printf "HEAD / HTTP/1.1\r\nHost: deb.debian.org\r\nConnection: close\r\n\r\n" >&3
+    tr -d "\r" <&3 | sed -n "s/^[Dd]ate: //p"' 2>/dev/null) || true
+  there=$(date -d "${there:-x}" +%s 2>/dev/null) || { echo 0; return; }
+  echo $(($(date +%s) - there)) | tr -d -
+}
+if [ "$(clock_error)" -gt 120 ]; then
+  step "Correcting the clock"
+  timedatectl set-ntp true 2>/dev/null || true
+  for _ in 1 2 3 4 5 6; do [ "$(clock_error)" -gt 120 ] || break; sleep 3; done
+  [ "$(clock_error)" -le 120 ] || die "this laptop's clock is wrong: $(date '+%-d %B %Y, %H:%M'). Set it with the correct date and time, for example
+  sudo date -s \"2026-12-31 18:30\"
+then run the installer again"
+fi
+
 step "Installing the basics"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
@@ -33,6 +51,10 @@ tv=()
 [ "$desktop" = 1 ] || tv=(xserver-xorg xinit x11-xserver-utils openbox lightdm lightdm-gtk-greeter unclutter
   pulseaudio-utils pavucontrol polkitd dbus-user-session)
 apt-get install -y -q --no-install-recommends fonts-inter fonts-noto-core curl ca-certificates xdotool "${tv[@]}"
+# Keep the clock right from now on, unless something already does.
+if [ "$(timedatectl show -p CanNTP --value 2>/dev/null)" = no ]; then
+  apt-get install -y -q --no-install-recommends systemd-timesyncd && timedatectl set-ntp true || true
+fi
 # Keep the sound system that is there; only add one to a bare install.
 if [ "$desktop" = 0 ] && ! command -v pipewire >/dev/null && ! command -v pulseaudio >/dev/null; then
   apt-get install -y -q --no-install-recommends pipewire pipewire-pulse pipewire-alsa wireplumber
@@ -83,14 +105,24 @@ fi
 
 if [ "$youtube" = 1 ]; then
   step "Installing VacuumTube"
-  apt-get install -y -q flatpak
-  flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-  flatpak install -y --noninteractive flathub rocks.shy.VacuumTube
-  install -m 755 mediabox-youtube /usr/local/bin/mediabox-youtube
+  # An extra: if it fails, the rest is still set up.
+  if apt-get install -y -q flatpak &&
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
+    flatpak install -y --noninteractive flathub rocks.shy.VacuumTube; then
+    install -m 755 mediabox-youtube /usr/local/bin/mediabox-youtube
+  else
+    youtube=failed
+  fi
 fi
+youtube_note() {
+  [ "$youtube" = failed ] || return 0
+  echo "VacuumTube could not be installed; the message above says why. Everything else is ready."
+  echo "To try again, run the installer again with the same options."
+}
 
 if [ "$desktop" = 1 ]; then
   step "Done"
+  youtube_note
   echo "Open Media Box from your app menu. The laptop starts as usual."
   exit 0
 fi
@@ -122,6 +154,7 @@ private_wifi() {
 wifi_private=$(private_wifi) || true
 
 step "Done"
+youtube_note
 if [ -n "$wifi_private" ]; then
   command -v nm-connection-editor >/dev/null || apt-get install -y -q nm-connection-editor >/dev/null 2>&1 ||
     apt-get install -y -q network-manager-gnome >/dev/null 2>&1 || true

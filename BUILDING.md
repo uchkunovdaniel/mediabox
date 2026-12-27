@@ -98,6 +98,7 @@ On Windows, allow Media Box through the firewall on private networks when Window
 
 | Problem | Try this |
 |---|---|
+| "SSL peer certificate … was not OK" when installing | The laptop's clock is probably wrong. Set it, for example `sudo date -s "2026-12-31 18:30"`, then run the installer again |
 | No sound on the TV | Press Ctrl+Alt+S, open **Configuration**, and choose an HDMI output |
 | Picture only on the laptop | Restart with the TV on and the cable already plugged in |
 | A video won't play | Update Chrome from the normal desktop. If it still fails, the service may block Linux |
