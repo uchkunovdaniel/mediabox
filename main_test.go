@@ -135,3 +135,30 @@ func TestFonts(t *testing.T) {
 		}
 	}
 }
+
+func TestRefreshLooks(t *testing.T) {
+	dir := t.TempDir()
+	old := `{"apps":[
+		{"id":"netflix","name":"My Netflix","url":"https://a.example","label":"NETFLIX","color":"#e50914","background":"linear-gradient(160deg,#1c1c1e,#000)"},
+		{"id":"spotify","name":"Spotify","url":"https://b.example","label":"S","color":"#111","background":"#abcdef"},
+		{"id":"twitch","name":"Twitch","url":"https://c.example","background":"linear-gradient(160deg,#a970ff,#6a2fe0)","dark":{"background":"#123456"}},
+		{"id":"plex","name":"Plex","url":"https://d.example"}]}`
+	path := filepath.Join(dir, "apps.json")
+	os.WriteFile(path, []byte(old), 0o644)
+	c, err := loadConfig(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := c.Apps[0]; a.Background != "" || a.Color != "" || a.Label != "" || a.Name != "My Netflix" || a.URL != "https://a.example" {
+		t.Errorf("an untouched tile should lose its old colours and keep the rest: %+v", a)
+	}
+	if a := c.Apps[1]; a.Background != "#abcdef" || a.Label != "S" {
+		t.Errorf("changed colours should stay: %+v", a)
+	}
+	if a := c.Apps[2]; a.Dark == nil || a.Dark.Background != "#123456" {
+		t.Errorf("a changed dark colour should stay: %+v", a)
+	}
+	if b, _ := os.ReadFile(path); string(b) != old {
+		t.Error("the user's file should not be rewritten")
+	}
+}

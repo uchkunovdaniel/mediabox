@@ -50,7 +50,7 @@ A gamepad works on the home screen. The streaming sites are made for a mouse, so
 
 ## Appearance
 
-Media Box starts in the dark theme. To change it, open the clock menu, choose **Appearance**, and pick from the list. The menu stays open so you can try a few, and your choice is remembered.
+Media Box starts in the dark theme. Every app has its own poster and logo, which fill the screen as you reach it, and your first twelve apps fit below it. To change the theme, open the clock menu, choose **Appearance**, and pick from the list. The menu stays open so you can try a few, and your choice is remembered.
 
 - **Dark**, **Light** and **Automatic** (dark from 5 pm to 9 am)
 - **Big Type**: one app at a time, its name as wide as the screen
@@ -67,11 +67,11 @@ Edit `apps.json`, then restart Media Box:
 - Linux: `~/.config/mediabox/apps.json`
 - Windows: `%APPDATA%\mediabox\apps.json`
 
-The first five apps sit in the dock. A new one needs only this:
+Apps show in the order you list them, six to a row. A new one needs only this:
 
     { "id": "plex", "name": "Plex", "url": "https://app.plex.tv" }
 
-To give an app different colours in the dark theme, add `"dark": { "color": "#fff", "background": "#111" }`. Big Type, The Shelf and Colour Wall take the first `#` colour in `background` for apps you add; the standard apps have their own colours there.
+It gets a simple poster of its own. To choose the colour, add `"background": "#0c2c74"`, and `"color": "#fff"` for the text. For different ones in the dark theme, add `"dark": { "color": "#fff", "background": "#333" }`. Big Type, The Shelf and Colour Wall take the first `#` colour in `background` for apps you add; the standard apps have their own colours there.
 
 For your own artwork, put a 16:9 picture in the `art` folder beside that file and add `"image": "plex.png"`. Pictures show in Dark, Light and Automatic. To open an installed program instead of a website, use `"command": ["program", "option"]`.
 
@@ -81,4 +81,4 @@ For your own artwork, put a 16:9 picture in the `art` folder beside that file an
 
 ## Names and logos
 
-Media Box is not connected to Netflix, HBO Max, SkyShowtime or any other service it opens. Their names belong to their owners. You need your own subscriptions.
+Media Box is not connected to Netflix, HBO Max, SkyShowtime or any other service it opens. Their names and logos are trademarks of their owners and are not covered by the MIT licence. The logo drawings come from [Wikimedia Commons](https://commons.wikimedia.org). You need your own subscriptions.

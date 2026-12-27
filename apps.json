@@ -1,23 +1,15 @@
 {
   "apps": [
-    { "id": "netflix", "name": "Netflix", "url": "https://www.netflix.com/browse", "label": "NETFLIX", "style": "condensed", "color": "#e50914", "background": "linear-gradient(160deg,#1c1c1e,#000)" },
-    { "id": "hbomax", "name": "HBO Max", "url": "https://play.hbomax.com", "label": "HBO max", "style": "heavy", "color": "#ffffff", "background": "linear-gradient(150deg,#3a3d46,#0b0c10 70%)" },
-    { "id": "skyshowtime", "name": "SkyShowtime", "url": "https://www.skyshowtime.com/watch/home", "label": "SkyShowtime", "style": "rounded", "color": "#ffffff", "background": "linear-gradient(120deg,#5b1fb8,#a0249c 55%,#e8443a)",
-      "dark": { "color": "#f3e9ff", "background": "linear-gradient(120deg,#26104f,#431341 60%,#5a1d1c)" } },
-    { "id": "youtube", "name": "YouTube", "url": "https://www.youtube.com", "command": ["mediabox-youtube"], "label": "YouTube", "style": "play", "color": "#0f0f0f", "background": "linear-gradient(180deg,#ffffff,#e9e9ee)",
-      "dark": { "color": "#ffffff", "background": "linear-gradient(180deg,#2a2a2d,#161618)" } },
-    { "id": "disney", "name": "Disney+", "url": "https://www.disneyplus.com/home", "label": "Disney+", "style": "serif", "color": "#ffffff", "background": "linear-gradient(140deg,#0a2a66,#04102f 60%,#0b6f86)",
-      "dark": { "color": "#e8f1ff", "background": "linear-gradient(140deg,#071a3f,#030a1e 60%,#07404d)" } },
-    { "id": "prime", "name": "Prime Video", "url": "https://www.primevideo.com", "label": "prime video", "style": "rounded", "color": "#ffffff", "background": "linear-gradient(160deg,#2a8bff,#0a4fd6)",
-      "dark": { "color": "#6db4ff", "background": "linear-gradient(160deg,#10284a,#081427)" } },
-    { "id": "appletv", "name": "Apple TV", "url": "https://tv.apple.com", "label": "Apple TV", "style": "light", "color": "#ffffff", "background": "linear-gradient(160deg,#48484c,#111113)" },
-    { "id": "applemusic", "name": "Apple Music", "url": "https://music.apple.com", "label": "Apple Music", "style": "light", "color": "#ffffff", "background": "linear-gradient(160deg,#fb5c74,#fa233b)",
-      "dark": { "color": "#ff6b81", "background": "linear-gradient(160deg,#3d1119,#1d070b)" } },
-    { "id": "spotify", "name": "Spotify", "url": "https://open.spotify.com", "label": "Spotify", "style": "rounded", "color": "#06210f", "background": "linear-gradient(160deg,#3be477,#17a34a)",
-      "dark": { "color": "#3be477", "background": "linear-gradient(160deg,#14301f,#0a1810)" } },
-    { "id": "twitch", "name": "Twitch", "url": "https://www.twitch.tv", "label": "twitch", "style": "heavy", "color": "#ffffff", "background": "linear-gradient(160deg,#a970ff,#6a2fe0)",
-      "dark": { "color": "#b48aff", "background": "linear-gradient(160deg,#2a1b4a,#150d28)" } },
-    { "id": "web", "name": "Browser", "url": "https://www.google.com", "tabs": true, "label": "Browser", "style": "compass", "color": "#0b3a66", "background": "linear-gradient(180deg,#f4faff,#b9dcf8)",
-      "dark": { "color": "#d5e9fb", "background": "linear-gradient(180deg,#1d2c3b,#0e161f)" } }
+    { "id": "netflix", "name": "Netflix", "url": "https://www.netflix.com/browse" },
+    { "id": "hbomax", "name": "HBO Max", "url": "https://play.hbomax.com" },
+    { "id": "skyshowtime", "name": "SkyShowtime", "url": "https://www.skyshowtime.com/watch/home" },
+    { "id": "youtube", "name": "YouTube", "url": "https://www.youtube.com", "command": ["mediabox-youtube"] },
+    { "id": "disney", "name": "Disney+", "url": "https://www.disneyplus.com/home" },
+    { "id": "prime", "name": "Prime Video", "url": "https://www.primevideo.com" },
+    { "id": "appletv", "name": "Apple TV", "url": "https://tv.apple.com" },
+    { "id": "applemusic", "name": "Apple Music", "url": "https://music.apple.com" },
+    { "id": "spotify", "name": "Spotify", "url": "https://open.spotify.com" },
+    { "id": "twitch", "name": "Twitch", "url": "https://www.twitch.tv" },
+    { "id": "web", "name": "Browser", "url": "https://www.google.com", "tabs": true }
   ]
 }

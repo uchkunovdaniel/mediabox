@@ -1,9 +1,9 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
-const COLS = 5;
+const COLS = 6;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const grid = $('#grid'), stage = $('#stage'), panel = $('#panel'), status_ = $('#status'), splash = $('#splash');
-let tiles = [], lastTile = 0, sky = '';
+let tiles = [], lastTile = 0;
 const unit = () => Math.min(innerWidth / 1920, innerHeight / 1080);
 
 /* ---------- Springs: interruptible, keep their velocity, sleep when settled ---------- */
@@ -40,20 +40,6 @@ function tick(now) {
   if (awake.size) requestAnimationFrame(tick);
 }
 
-/* ---------- Wallpaper: painted once, then left alone so an old GPU can rest ---------- */
-const SKIES = {
-  dawn:  { sky: ['#4b5f9e', '#c98aa6', '#ffd0a1'], sun: [.68, .56, '#fff0d0'], near: '#2a2549', far: '#d79aa0' },
-  day:   { sky: ['#2f7fd6', '#7fbcf0', '#dcefFA'], sun: [.74, .22, '#ffffff'], near: '#123a5c', far: '#a9cfe8' },
-  dusk:  { sky: ['#2a2c6b', '#b5557f', '#ffa66b'], sun: [.7, .58, '#ffe0a8'], near: '#1b1438', far: '#c9688a' },
-  night: { sky: ['#070b22', '#16245a', '#3c4f92'], sun: [.74, .2, '#dfe8ff'], near: '#060a1c', far: '#33478a' },
-};
-const DARK_SKIES = {
-  dawn:  { sky: ['#07070d', '#1d1522', '#4a2a2e'], sun: [.68, .56, '#d99a7c'], near: '#040407', far: '#2b1d26' },
-  day:   { sky: ['#05080d', '#0c1a28', '#1d3a4f'], sun: [.74, .22, '#a9c6da'], near: '#030507', far: '#152735' },
-  dusk:  { sky: ['#06060e', '#1f1128', '#54263a'], sun: [.7, .58, '#e08a68'], near: '#040308', far: '#2c1730' },
-  night: { sky: ['#000003', '#060a18', '#111a33'], sun: [.74, .2, '#c3cee6'], near: '#010103', far: '#0e1630' },
-};
-
 /* ---------- Appearance: dark unless changed in the menu ---------- */
 const LOOKS = { dark: 'Dark', light: 'Light', auto: 'Automatic' }; // automatic: dark from 5 pm to 9 am
 for (const k in SCENES) LOOKS[k] = SCENES[k].name; // the themes in themes.js
@@ -72,83 +58,49 @@ function applyLook() {
   const h = new Date().getHours(), dark = look !== 'light' && (look !== 'auto' || h < 9 || h >= 17);
   $('#lookname').textContent = LOOKS[look];
   for (const b of lookButtons) b.setAttribute('aria-checked', b.dataset.look === look);
-  if (look in SCENES) { enter(look); return false; }
-  if (wanted) { leave(); sky = ''; }
-  if (document.documentElement.dataset.theme === (dark ? 'dark' : 'light')) return false;
+  if (look in SCENES) return enter(look);
+  if (wanted) leave();
+  if (document.documentElement.dataset.theme === (dark ? 'dark' : 'light')) return;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  for (const t of tiles) dress(t.face, t.app);
-  return true;
+  for (const t of tiles) dress(t);
 }
 const themed = (app) => isDark() ? { ...app, ...app.dark } : app;
-function repaint(name) { // cross-fade from the old wallpaper
-  const c = $('#wall');
-  if (sky) {
-    const old = document.createElement('canvas');
-    old.width = c.width; old.height = c.height; old.style.cssText = 'position:fixed;inset:0;width:100%;height:100%';
-    old.getContext('2d').drawImage(c, 0, 0); c.after(old);
-    old.offsetWidth; old.classList.add('fading');
-    setTimeout(() => old.remove(), 700);
-  }
-  paint(sky = name);
+const scrollY_ = new Spring(0, (y) => { grid.style.transform = `translate3d(0,${y}px,0)`; }, 0.4);
+const dim = new Spring(0, (v) => { $('#veil').style.opacity = v; }, 0.3);
+
+/* ---------- The poster behind the rows ---------- */
+let shown = null, posterTimer = 0, posterAt = 0;
+function present(i, now) {
+  clearTimeout(posterTimer);
+  const t = tiles[i], wait = 140 - (performance.now() - posterAt);
+  posterAt = performance.now();
+  if (!now && wait > 0) { posterTimer = setTimeout(present, 140, i, true); return; } // holding a key: only draw where it stops
+  if (shown === t && t.big?.isConnected) return;
+  const old = shown, forward = !old || i > old.i;
+  shown = t;
+  t.big = document.createElement('div'); t.big.className = 'poster';
+  if (t.photo) t.big.style.background = picture(t.app); else t.big.innerHTML = t.poster.art('0 0 1920 1080');
+  $('#posters').append(t.big);
+  while ($('#posters').children.length > 2) $('#posters').firstChild.remove();
+  document.documentElement.style.setProperty('--on-poster', t.photo ? '#fff' : t.poster.on);
+  const name = $('#title');
+  const own = !t.photo && logo(themed(t.app), 100000, 760);
+  name.style.fontSize = '';
+  if (own) name.innerHTML = own; else name.textContent = t.photo ? '' : t.app.label || t.app.name;
+  if (!own) for (let size = 156; size > 84 && (name.scrollWidth > name.clientWidth || name.offsetHeight > 330 * unit()); size -= 8) name.style.fontSize = size * unit() + 'px';
+  if (!old || calm.matches) { while ($('#posters').children.length > 1) $('#posters').firstChild.remove(); return; }
+  const last = t.big, ease = 'cubic-bezier(.16,1,.3,1)';
+  last.animate([{ clipPath: forward ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: 520, easing: ease }).onfinish = () => { while (last.previousSibling) last.previousSibling.remove(); };
+  name.animate([{ transform: `translateX(${(forward ? 60 : -60) * unit()}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: ease });
 }
-const phase = (h) => h < 5 || h >= 21 ? 'night' : h < 9 ? 'dawn' : h < 17 ? 'day' : 'dusk';
-const mix = (a, b, t) => {
-  const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
-  return `rgb(${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * t))})`;
-};
-function paint(name) {
-  const c = $('#wall'), g = c.getContext('2d'), s = (isDark() ? DARK_SKIES : SKIES)[name];
-  const w = c.width = Math.min(1920, innerWidth * devicePixelRatio), h = c.height = Math.round(w * innerHeight / innerWidth);
-  const sky = g.createLinearGradient(0, 0, 0, h * .75);
-  s.sky.forEach((x, i) => sky.addColorStop(i / 2, x));
-  g.fillStyle = sky; g.fillRect(0, 0, w, h);
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  if (name === 'night') for (let i = 0; i < 260; i++) {
-    g.fillStyle = `rgba(255,255,255,${.15 + rnd() * .6})`;
-    g.beginPath(); g.arc(rnd() * w, rnd() * h * .55, (.4 + rnd() * .9) * w / 1920, 0, 7); g.fill();
-  }
-  const [sx, sy, sc] = s.sun, glow = g.createRadialGradient(w * sx, h * sy, 0, w * sx, h * sy, w * .42);
-  glow.addColorStop(0, sc + 'cc'); glow.addColorStop(.12, sc + '66'); glow.addColorStop(1, sc + '00');
-  g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  g.fillStyle = sc; g.beginPath(); g.arc(w * sx, h * sy, w * .021, 0, 7); g.fill();
-  const layers = 6;
-  for (let l = 0; l < layers; l++) {
-    const t = l / (layers - 1), base = h * (.6 + t * .33), amp = h * (.13 - t * .045);
-    const a = rnd() * 9, b = rnd() * 9, d = rnd() * 9;
-    const y = (x) => base - amp * (.55 * Math.sin(x * (3 + t * 2) + a) + .3 * Math.sin(x * 7.3 + b) + .1 * Math.sin(x * 17 + d) + .035 * Math.sin(x * 41 + a));
-    const fill = g.createLinearGradient(0, base - amp, 0, base + h * .22);
-    fill.addColorStop(0, mix(s.far, s.near, t)); fill.addColorStop(1, mix(s.far, s.near, Math.max(0, t - .22)));
-    g.fillStyle = fill; g.beginPath(); g.moveTo(0, h);
-    for (let x = 0; x <= 240; x++) g.lineTo(x / 240 * w, y(x / 240));
-    g.lineTo(w, h); g.fill();
-  }
-  // The dock's glass is a blurred copy, far cheaper than live backdrop blur.
-  const b = $('#blur'), bg = b.getContext('2d');
-  b.width = 480; b.height = Math.round(480 * h / w);
-  bg.filter = 'blur(14px) saturate(1.1)'; bg.drawImage(c, -20, -20, b.width + 40, b.height + 40);
-  place();
-}
-function place() {
-  const d = $('#dock');
-  Object.assign($('#blur').style, { width: innerWidth + 'px', height: innerHeight + 'px', left: -(stage.offsetLeft + d.offsetLeft) + 'px', top: -d.offsetTop + 'px' });
-  scrollY_.apply(scrollY_.value);
-}
-const scrollY_ = new Spring(0, (y) => {
-  stage.style.transform = `translate3d(0,${y}px,0)`;
-  $('#blur').style.transform = `translate3d(0,${-y}px,0)`; // glass stays fixed to the wallpaper
-}, 0.45);
-const dim = new Spring(0, (v) => { $('#dim').style.opacity = v; $('#blur').style.opacity = 1 - v; }, 0.4);
+const picture = (app) => `url("/art/${encodeURIComponent(app.image)}") center/cover`;
 
 /* ---------- Clock ---------- */
-const skyNow = () => query.get('sky') in SKIES ? query.get('sky') : phase(new Date().getHours());
 function clock() {
-  const now = new Date(), h = now.getHours();
+  const now = new Date();
   $('#clock').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   $('#date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-  $('#greeting').textContent = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  const p = skyNow();
-  if ((applyLook() || p !== sky) && !(look in SCENES)) repaint(p);
+  applyLook();
   tellTime();
   setTimeout(clock, 60000 - now % 60000 + 20);
 }
@@ -216,49 +168,39 @@ function sceneMove(dx, dy) {
 status_.addEventListener('focus', () => scene?.select(tiles.length));
 
 /* ---------- Tiles ---------- */
-function dress(el, plain) {
-  const app = themed(plain);
-  el.style.background = app.background || '#2b2f3f';
-  el.style.backgroundSize = 'cover';
-  el.replaceChildren();
-  if (app.image) { el.style.backgroundImage = `url("/art/${encodeURIComponent(app.image)}")`; el.style.backgroundPosition = 'center'; return; }
-  const m = document.createElement('span');
-  m.className = 'mark ' + (app.style || '');
-  m.style.color = app.color || '#fff';
-  m.textContent = app.label || app.name;
-  el.append(m);
+function dress(t) {
+  const app = themed(t.app), face = t.face;
+  t.poster = poster(app, t.i);
+  const name = document.createElement('span'), own = logo(app, 11000, 206);
+  name.className = 'mark'; if (own) name.innerHTML = own; else name.textContent = app.label || app.name;
+  face.style.background = t.poster.ground; face.style.color = t.poster.on;
+  face.replaceChildren(name);
+  if (app.image) { // your own picture replaces the drawing once it has loaded
+    if (t.photo) { face.style.background = picture(app); face.replaceChildren(); }
+    else { const img = new Image(); img.onload = () => { t.photo = true; dress(t); if (!scene && lastTile === t.i) present(t.i, true); }; img.src = '/art/' + encodeURIComponent(app.image); }
+  }
+  if (shown === t) shown = null; // its colours may have changed
 }
 function makeTile(app, i) {
   const el = document.createElement('button');
   el.className = 'tile'; el.setAttribute('aria-label', app.name);
-  el.innerHTML = '<span class="card"><span class="shadow"></span><span class="face"></span><span class="sheen"></span></span><span class="name"></span>';
-  const [card, shadow, face, sheen] = ['.card', '.shadow', '.face', '.sheen'].map((s) => el.querySelector(s));
-  const name = el.querySelector('.name');
-  name.textContent = app.name;
-  dress(face, app);
+  el.innerHTML = '<span class="card"><span class="face"></span></span>';
+  const card = el.firstChild, face = card.firstChild;
   const t = { el, app, i, face };
-  t.rest = () => { t.lift.to(0); t.press.to(0); t.x.to(0); t.y.to(0); };
+  dress(t);
+  t.rest = () => { t.lift.to(0); t.press.to(0); };
   const draw = () => {
     if (!t.y) return;
-    const f = t.lift.value, press = t.press.value;
-    card.style.transform = `rotateX(${t.x.value}deg) rotateY(${t.y.value}deg) scale(${1 + .13 * f - .06 * press})`;
-    shadow.style.opacity = Math.max(0, Math.min(1, f));
-    sheen.style.opacity = Math.max(0, Math.min(1, f));
-    sheen.style.setProperty('--sx', t.y.value * 3 + '%');
-    sheen.style.setProperty('--sy', -38 - t.x.value * 3 + '%');
-    name.style.opacity = i < COLS ? 0 : Math.max(0, f);
+    const f = t.lift.value;
+    card.style.transform = `translate(${t.x.value * unit()}px,${t.y.value * unit()}px) scale(${1 + .07 * f - .05 * t.press.value})`;
+    card.style.setProperty('--on', Math.max(0, Math.min(1, f)));
   };
-  t.lift = new Spring(0, draw, .32); t.press = new Spring(0, draw, .2);
-  t.x = new Spring(0, draw, .5, .8); t.y = new Spring(0, draw, .5, .8);
+  t.lift = new Spring(0, draw, .26); t.press = new Spring(0, draw, .2);
+  t.x = new Spring(0, draw, .3, .8); t.y = new Spring(0, draw, .3, .8); // a short bump at the edges
   el.addEventListener('focus', () => select(i));
   el.addEventListener('blur', () => t.rest());
-  el.addEventListener('pointermove', (e) => { // tilt towards the pointer
-    if (!moved(e)) return;
-    if (document.activeElement !== el) el.focus({ preventScroll: true });
-    const r = el.getBoundingClientRect();
-    t.y.to(((e.clientX - r.left) / r.width - .5) * 14); t.x.to(-((e.clientY - r.top) / r.height - .5) * 12);
-  });
-  el.addEventListener('pointerleave', () => { t.x.to(0); t.y.to(0); });
+  el.addEventListener('pointermove', (e) => { if (moved(e) && document.activeElement !== el) el.focus({ preventScroll: true }); });
+  el.addEventListener('pointerleave', () => t.press.to(0));
   el.addEventListener('pointerdown', () => t.press.to(1));
   el.addEventListener('pointerup', () => t.press.to(0));
   el.addEventListener('click', () => open_(t));
@@ -274,22 +216,28 @@ function select(i) {
   if (scene) return scene.select(i);
   for (const t of tiles) if (t.i !== i) t.rest();
   tiles[i].lift.to(1);
+  present(i);
   reveal(i);
 }
+// Two rows fit. With more, the chosen row stays clear of both edges.
 function reveal(i) {
-  const row = Math.floor(i / COLS), u = unit();
-  if (row === 0) { scrollY_.to(0); dim.to(0); return; }
-  const el = tiles[i].el, centre = grid.offsetTop + el.offsetTop + el.offsetHeight / 2;
-  const end = grid.offsetTop + grid.offsetHeight + 60 * u - innerHeight;
-  scrollY_.to(-Math.max(0, Math.min(end, centre - innerHeight * .6)));
-  dim.to(.28);
+  const u = unit(), el = tiles[i].el, box = $('#rows').clientHeight;
+  const end = Math.max(0, grid.offsetTop + grid.offsetHeight - box), centre = grid.offsetTop + el.offsetTop + el.offsetHeight / 2;
+  scrollY_.to(i < COLS || end < 2 ? 0 : -Math.max(0, Math.min(end, centre - box / 2)));
 }
 
-/* ---------- Open and return: the tile grows into the app, then shrinks back ---------- */
+/* ---------- Open and return: the rows slide away from the poster, then come back ---------- */
 let current = null;
 const isOpen = () => current !== null && grow.target === 1;
 const grow = new Spring(0, (p) => {
   if (!current) return;
+  if (!current.rect) { // Dark and Light
+    const home = grow.target === 0 && p < .002;
+    $('#rows').style.transform = home ? '' : `translate3d(0,${p * $('#rows').offsetHeight * 1.05}px,0)`;
+    $('#bar').style.opacity = $('#date').style.opacity = home ? '' : Math.max(0, 1 - p * 2);
+    if (home) current = null;
+    return;
+  }
   const r = current.rect, q = Math.max(0, Math.min(1, p)), W = innerWidth, H = innerHeight;
   const sx = (r.width + (W - r.width) * q) / W, sy = (r.height + (H - r.height) * q) / H;
   splash.style.transform = `translate(${r.left * (1 - q)}px,${r.top * (1 - q)}px) scale(${sx},${sy})`;
@@ -300,7 +248,7 @@ const grow = new Spring(0, (p) => {
 }, .42);
 function show(t) {
   if (isOpen()) return;
-  $('#hint').style.color = scene ? scene.pals[t.i].on : themed(t.app).color || '#fff';
+  $('#hint').style.color = scene ? scene.pals[t.i].on : t.photo ? '#fff' : t.poster.on;
   $('#hint').classList.add('on');
   if (current?.t === t) { grow.to(1); return; } // caught while closing: turn around from here
   if (scene) {
@@ -313,14 +261,11 @@ function show(t) {
     grow.set(0.001); grow.to(1);
     return;
   }
-  t.lift.set(0); t.x.set(0); t.y.set(0);
-  current = { t, rect: t.el.getBoundingClientRect(), radius: 26 * unit() };
-  t.lift.set(1);
-  dress(splash, t.app);
-  const mark = splash.querySelector('.mark');
-  if (mark) mark.style.zoom = innerWidth / current.rect.width;
-  splash.style.display = 'grid';
-  grow.set(0.001); grow.to(1);
+  if (lastTile !== t.i) select(t.i);
+  present(t.i, true);
+  t.press.to(0);
+  current = { t };
+  grow.to(1);
 }
 function hide() {
   $('#hint').classList.remove('on');
@@ -366,12 +311,12 @@ function showLooks(on) {
 function togglePanel(on) {
   panelOpen = on; panel.inert = !on; status_.setAttribute('aria-expanded', on);
   if (on) { panel.style.visibility = 'visible'; $('#looks').hidden = true; $('#menu').hidden = false; }
-  sheet.to(on ? 1 : 0); dim.to(on ? .45 : 0);
+  sheet.to(on ? 1 : 0); dim.to(on ? .5 : 0);
   (on ? items()[0] : status_).focus({ preventScroll: true });
 }
 function setLook(name) {
   localStorage.setItem('look', look = name);
-  if (applyLook()) repaint(skyNow());
+  applyLook();
 }
 status_.addEventListener('click', () => togglePanel(!panelOpen));
 panel.addEventListener('pointermove', (e) => { const b = e.target.closest('button'); if (b && moved(e)) b.focus(); });
@@ -386,14 +331,12 @@ panel.addEventListener('click', async (e) => {
 document.addEventListener('pointerdown', (e) => { if (panelOpen && !panel.contains(e.target) && !status_.contains(e.target)) togglePanel(false); });
 
 /* ---------- Remote, keyboard and gamepad ---------- */
-function focusTile(i, dx = 0, dy = 0) {
+function focusTile(i) {
   const t = tiles[i]; if (!t) return;
   cellOf(t).focus({ preventScroll: true });
   select(i);
-  if (scene) return;
-  t.y.to(0, dx * 110); t.x.to(0, -dy * 90); // the tile leans in the direction you moved
 }
-function nudge(dx, dy) { const t = tiles[lastTile]; t.y.to(0, dx * 150); t.x.to(0, -dy * 120); }
+function nudge(dx, dy) { const t = tiles[lastTile]; t.x.to(0, dx * 420); t.y.to(0, dy * 420); }
 function move(dx, dy) {
   if (isOpen()) return;
   if (panelOpen) {
@@ -404,16 +347,16 @@ function move(dx, dy) {
     return;
   }
   if (scene) return sceneMove(dx, dy);
-  if (document.activeElement === status_) { if (dy > 0) focusTile(lastTile, 0, 1); return; }
+  if (document.activeElement === status_) { if (dy > 0) focusTile(lastTile); return; }
   if (!document.activeElement.classList.contains('tile')) return focusTile(lastTile);
   const col = lastTile % COLS, next = lastTile + dx + dy * COLS;
   if (dy < 0 && next < 0) { tiles[lastTile].rest(); return status_.focus({ preventScroll: true }); }
   if (dx && (col + dx < 0 || col + dx >= COLS || next >= tiles.length)) return nudge(dx, 0);
   if (dy > 0 && next >= tiles.length) {
     const lastRow = Math.floor((tiles.length - 1) / COLS);
-    return Math.floor(lastTile / COLS) < lastRow ? focusTile(tiles.length - 1, 0, 1) : nudge(0, 1);
+    return Math.floor(lastTile / COLS) < lastRow ? focusTile(tiles.length - 1) : nudge(0, 1);
   }
-  focusTile(next, dx, dy);
+  focusTile(next);
 }
 function back() {
   if (isOpen()) { post('/api/home').catch(() => {}); return; }
@@ -449,7 +392,7 @@ addEventListener('gamepadconnected', () => { if (!padLoop) pads(); });
 
 /* ---------- Start ---------- */
 let resizeTimer;
-addEventListener('resize', () => { if (scene) fitScene(); clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (scene) return; paint(sky); reveal(lastTile); }, 120); });
+addEventListener('resize', () => { if (scene) fitScene(); clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (scene || !tiles.length) return; shown = null; present(lastTile, true); reveal(lastTile); }, 120); });
 // Chrome may hand focus back to the page body when an app window closes.
 addEventListener('focus', () => { if (document.activeElement === document.body) focusTile(lastTile); });
 (async () => {

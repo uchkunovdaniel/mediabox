@@ -9,8 +9,6 @@
 <link rel="stylesheet" href="themes.css">
 </head>
 <body>
-<canvas id="wall" aria-hidden="true"></canvas>
-<div id="dim" aria-hidden="true"></div>
 <div id="scene" role="group" aria-label="Apps"></div>
 
 <header id="bar">
@@ -21,9 +19,11 @@
 </header>
 
 <main id="stage">
-  <div id="hello"><p id="date"></p><h1 id="greeting"></h1></div>
-  <div id="dock"><div id="frost" aria-hidden="true"><canvas id="blur"></canvas></div></div>
-  <div id="grid" role="group" aria-label="Apps"></div>
+  <div id="posters" aria-hidden="true"></div>
+  <p id="date"></p>
+  <p id="title" aria-hidden="true"></p>
+  <div id="rows"><div id="grid" role="group" aria-label="Apps"></div></div>
+  <div id="veil" aria-hidden="true"></div>
 </main>
 
 <div id="panel" role="menu" aria-label="Menu" inert>
@@ -45,6 +45,8 @@
 <p id="hint">Press <b>Home</b> or <b>F1</b> to come back</p>
 <div id="toast" role="alert"></div>
 <script src="themes.js"></script>
+<script src="logos.js"></script>
+<script src="posters.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
