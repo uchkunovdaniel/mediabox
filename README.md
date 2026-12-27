@@ -58,6 +58,14 @@ It opens at every sign-in; add `-NoAutostart` to stop that. Windows may warn tha
 
 A gamepad works on the home screen. The streaming sites are made for a mouse, so get an air mouse remote or a small keyboard with a touchpad.
 
+## iPhone remote
+
+The app in the `ios` folder turns an iPhone into the remote: arrows, a trackpad, a keyboard for searching and signing in, your apps, volume and power. It isn't in the App Store, so you put it on your phone from a Mac with Xcode. The [build guide](BUILDING.md#7-use-your-iphone-as-the-remote) shows how.
+
+To pair, open the clock menu on the TV, choose **Phone Remote**, and point the iPhone's Camera at the code.
+
+Media Box doesn't listen on your network until you do this. The connection is encrypted, each code works once, and only paired phones are let in. **Forget Paired Phone** on the same page removes them. A paired phone can control the laptop like a keyboard and mouse, so only pair phones you trust.
+
 ## Appearance
 
 Media Box starts in the dark theme. Every app has its own poster and logo, which fill the screen as you reach it, and your first twelve apps fit below it. To change the theme, open the clock menu, choose **Appearance**, and pick from the list. The menu stays open so you can try a few, and your choice is remembered.
@@ -91,4 +99,4 @@ For your own artwork, put a 16:9 picture in the `art` folder beside that file an
 
 ## Names and logos
 
-Media Box is not connected to Netflix, HBO Max, SkyShowtime or any other service it opens. Their names and logos are trademarks of their owners and are not covered by the MIT licence. The logo drawings come from [Wikimedia Commons](https://commons.wikimedia.org). You need your own subscriptions.
+Media Box and its iPhone app are not connected to Netflix, HBO Max, SkyShowtime or any other service it opens. Their names and logos are trademarks of their owners and are not covered by the MIT licence. The logo drawings come from [Wikimedia Commons](https://commons.wikimedia.org). You need your own subscriptions.

@@ -17,8 +17,9 @@ import (
 func testServer(t *testing.T) (*Server, http.Handler) {
 	t.Helper()
 	r := &Runner{}
-	s := &Server{dir: t.TempDir(), host: "127.0.0.1:1", runner: r, subs: map[chan string]bool{}, quit: func() {}, power: func(string) error { return nil }}
+	s := &Server{dir: t.TempDir(), host: "127.0.0.1:1", runner: r, subs: map[*sub]bool{}, quit: func() {}, power: func(string) error { return nil }}
 	r.notify = s.broadcast
+	s.remote = newRemote(s, s.dir, 0)
 	return s, s.handler()
 }
 

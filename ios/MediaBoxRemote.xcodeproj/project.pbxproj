@@ -1,0 +1,437 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1092B57CAB8A9332FA1AC6D2 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1881506E932FFCA9782F0FD3 /* App.swift */; };
+		1B4EE9C1A272084CB57BE5A1 /* PairView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3EF33EE627C78368EADE36D /* PairView.swift */; };
+		36515C671105B575083EF75D /* Pad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF9CFBDA4FC1D2130DEAE97 /* Pad.swift */; };
+		426F9B141CE155FD18F59E44 /* RemoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 334FED0FDD08A7D1AD279BAB /* RemoteView.swift */; };
+		4A7226044122C61EC5CA20C4 /* Box.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC50C0A3D33284C5AC9650FB /* Box.swift */; };
+		8213B6787E8775FD94803B75 /* Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71142A8ACAD18B43C2B8457E /* Tests.swift */; };
+		A1DA99780ACBB13FC4B55FFE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8CEA6DD1940739B29C5B2FE0 /* Assets.xcassets */; };
+		BA6C6CD513E886EDC14618DF /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D13A0F0945D68231B96FDA /* Look.swift */; };
+		DCF69C96DE122CBEBBE8233E /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38B2D70B1CF5A595DBD65DB /* Remote.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9523115815681AF1DF9E91A4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3457057AE487AD8A1F44BC64 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 955518356FF4109964B782BB;
+			remoteInfo = MediaBoxRemote;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1881506E932FFCA9782F0FD3 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		2BF9CFBDA4FC1D2130DEAE97 /* Pad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pad.swift; sourceTree = "<group>"; };
+		334FED0FDD08A7D1AD279BAB /* RemoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteView.swift; sourceTree = "<group>"; };
+		71142A8ACAD18B43C2B8457E /* Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests.swift; sourceTree = "<group>"; };
+		8CEA6DD1940739B29C5B2FE0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A38B2D70B1CF5A595DBD65DB /* Remote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
+		BC50C0A3D33284C5AC9650FB /* Box.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Box.swift; sourceTree = "<group>"; };
+		D6D13A0F0945D68231B96FDA /* Look.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Look.swift; sourceTree = "<group>"; };
+		DBB8788C5868E27B4D664431 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E252F8F3B5E018060382CBCF /* Tests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3EF33EE627C78368EADE36D /* PairView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairView.swift; sourceTree = "<group>"; };
+		E492E4900958EE9AD969C7A1 /* MediaBoxRemote.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MediaBoxRemote.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		58F7A4064D02A5000A1949C9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E492E4900958EE9AD969C7A1 /* MediaBoxRemote.app */,
+				E252F8F3B5E018060382CBCF /* Tests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9A73E577FBC5B9CEE61B2A49 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				71142A8ACAD18B43C2B8457E /* Tests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		BBC220E2CE08F6FBA8533250 = {
+			isa = PBXGroup;
+			children = (
+				CFC84F1009B13D47B91ED149 /* MediaBoxRemote */,
+				9A73E577FBC5B9CEE61B2A49 /* Tests */,
+				58F7A4064D02A5000A1949C9 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CFC84F1009B13D47B91ED149 /* MediaBoxRemote */ = {
+			isa = PBXGroup;
+			children = (
+				1881506E932FFCA9782F0FD3 /* App.swift */,
+				8CEA6DD1940739B29C5B2FE0 /* Assets.xcassets */,
+				BC50C0A3D33284C5AC9650FB /* Box.swift */,
+				DBB8788C5868E27B4D664431 /* Info.plist */,
+				D6D13A0F0945D68231B96FDA /* Look.swift */,
+				2BF9CFBDA4FC1D2130DEAE97 /* Pad.swift */,
+				E3EF33EE627C78368EADE36D /* PairView.swift */,
+				A38B2D70B1CF5A595DBD65DB /* Remote.swift */,
+				334FED0FDD08A7D1AD279BAB /* RemoteView.swift */,
+			);
+			path = MediaBoxRemote;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		389B140CBA925C55E60FDED5 /* Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D117D54D21538FF4D10F6B32 /* Build configuration list for PBXNativeTarget "Tests" */;
+			buildPhases = (
+				BCD6FA8193E578E30B273A19 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E84C3522F02BAD052557594F /* PBXTargetDependency */,
+			);
+			name = Tests;
+			packageProductDependencies = (
+			);
+			productName = Tests;
+			productReference = E252F8F3B5E018060382CBCF /* Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		955518356FF4109964B782BB /* MediaBoxRemote */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 28DC5B01A318BB87AE84B9DE /* Build configuration list for PBXNativeTarget "MediaBoxRemote" */;
+			buildPhases = (
+				1C8040E0CD00E6A5A02F527C /* Sources */,
+				F4DB519EA5C9612B67B0B763 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MediaBoxRemote;
+			packageProductDependencies = (
+			);
+			productName = MediaBoxRemote;
+			productReference = E492E4900958EE9AD969C7A1 /* MediaBoxRemote.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3457057AE487AD8A1F44BC64 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					955518356FF4109964B782BB = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 985DCDD76831E214F8D45311 /* Build configuration list for PBXProject "MediaBoxRemote" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BBC220E2CE08F6FBA8533250;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 58F7A4064D02A5000A1949C9 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				955518356FF4109964B782BB /* MediaBoxRemote */,
+				389B140CBA925C55E60FDED5 /* Tests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F4DB519EA5C9612B67B0B763 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1DA99780ACBB13FC4B55FFE /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1C8040E0CD00E6A5A02F527C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1092B57CAB8A9332FA1AC6D2 /* App.swift in Sources */,
+				4A7226044122C61EC5CA20C4 /* Box.swift in Sources */,
+				BA6C6CD513E886EDC14618DF /* Look.swift in Sources */,
+				36515C671105B575083EF75D /* Pad.swift in Sources */,
+				1B4EE9C1A272084CB57BE5A1 /* PairView.swift in Sources */,
+				DCF69C96DE122CBEBBE8233E /* Remote.swift in Sources */,
+				426F9B141CE155FD18F59E44 /* RemoteView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BCD6FA8193E578E30B273A19 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8213B6787E8775FD94803B75 /* Tests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E84C3522F02BAD052557594F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 955518356FF4109964B782BB /* MediaBoxRemote */;
+			targetProxy = 9523115815681AF1DF9E91A4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		104E6E703EB03EBA3FB38527 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.uchkunovdaniel.Tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MediaBoxRemote.app/MediaBoxRemote";
+			};
+			name = Debug;
+		};
+		2BEFDF57226F278827CB3CE2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = MediaBoxRemote/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.uchkunovdaniel.mediabox.remote;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		81CF39C741E7F8686EA9F5F0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.uchkunovdaniel.Tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MediaBoxRemote.app/MediaBoxRemote";
+			};
+			name = Release;
+		};
+		C2C0DB1C39035952E8CC9246 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.7;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F5B43636FF7B6135EEE8767C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = MediaBoxRemote/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.uchkunovdaniel.mediabox.remote;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F7850D1E0A092ABC47FF9D24 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.7;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		28DC5B01A318BB87AE84B9DE /* Build configuration list for PBXNativeTarget "MediaBoxRemote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2BEFDF57226F278827CB3CE2 /* Debug */,
+				F5B43636FF7B6135EEE8767C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		985DCDD76831E214F8D45311 /* Build configuration list for PBXProject "MediaBoxRemote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F7850D1E0A092ABC47FF9D24 /* Debug */,
+				C2C0DB1C39035952E8CC9246 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D117D54D21538FF4D10F6B32 /* Build configuration list for PBXNativeTarget "Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				104E6E703EB03EBA3FB38527 /* Debug */,
+				81CF39C741E7F8686EA9F5F0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 3457057AE487AD8A1F44BC64 /* Project object */;
+}

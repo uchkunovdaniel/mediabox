@@ -29,6 +29,7 @@
 <div id="panel" role="menu" aria-label="Menu" inert>
 <div class="page" id="menu">
   <button role="menuitem" id="look" aria-haspopup="menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>Appearance<span id="lookname"></span><svg class="go" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  <button role="menuitem" id="phone" aria-haspopup="menu"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.8h2"/></svg>Phone Remote<svg class="go" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
   <hr>
   <button role="menuitem" data-power="sleep"><svg viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/></svg>Sleep</button>
   <button role="menuitem" data-power="restart"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M17.5 3v4.5H13"/></svg>Restart</button>
@@ -36,8 +37,15 @@
   <button role="menuitem" data-power="exit" id="exit"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H4zM9 20h6"/></svg>Exit to Desktop</button>
 </div>
 <div class="page" id="looks" role="group" aria-label="Appearance" hidden>
-  <button role="menuitem" id="lookback"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Appearance</button>
+  <button role="menuitem" class="backto"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Appearance</button>
   <hr>
+</div>
+<div class="page" id="pair" role="group" aria-label="Phone Remote" hidden>
+  <button role="menuitem" class="backto"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Phone Remote</button>
+  <hr>
+  <div id="code" role="img" aria-label="Pairing code"></div>
+  <p id="pairhelp"></p>
+  <button role="menuitem" id="forget" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span></span></button>
 </div>
 </div>
 

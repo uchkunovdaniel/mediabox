@@ -84,10 +84,12 @@ func main() {
 	quit := make(chan struct{})
 	var once sync.Once
 	srv := &Server{dir: dir, host: host, runner: runner, power: power,
-		quit: func() { once.Do(func() { close(quit) }) }, subs: map[chan string]bool{}}
+		quit: func() { once.Do(func() { close(quit) }) }, subs: map[*sub]bool{}}
+	srv.remote = newRemote(srv, dir, *port+1)
 	runner.notify = srv.broadcast
 	go func() { log.Fatal(http.Serve(ln, srv.handler())) }()
 	watchHomeKey(runner.Close)
+	srv.remote.Resume()
 
 	var home *exec.Cmd
 	if !*noBrowser {

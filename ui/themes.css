@@ -98,3 +98,5 @@
 [data-scene=type] #panel { background: #161616; }
 
 @media (prefers-reduced-motion: reduce) { #scene, #scene * { transition-duration: .01s !important; } }
+/* The pairing code is tall: it always starts near the top. */
+html[data-scene] #panel:has(#pair:not([hidden])) { top: calc(70 * var(--u)); bottom: auto; }

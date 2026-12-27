@@ -274,6 +274,7 @@ function hide() {
 async function post(path) {
   const r = await fetch(path, { method: 'POST', headers: { 'X-Mediabox': '1' } });
   if (!r.ok) throw new Error((await r.text()).trim());
+  return r;
 }
 async function open_(t) {
   if (isOpen()) return;
@@ -283,7 +284,10 @@ async function open_(t) {
 }
 function listen() {
   let wasOpen = false;
-  new EventSource('/api/events').onmessage = (e) => {
+  const events = new EventSource('/api/events');
+  events.addEventListener('key', (e) => ({ left: KEYS.ArrowLeft, right: KEYS.ArrowRight, up: KEYS.ArrowUp, down: KEYS.ArrowDown, enter: press, back })[JSON.parse(e.data)]?.());
+  events.addEventListener('paired', (e) => { if (panelOpen) togglePanel(false); toast(`${JSON.parse(e.data)} is now a remote`); });
+  events.onmessage = (e) => {
     const id = JSON.parse(e.data);
     if (id) { wasOpen = true; const t = tiles.find((x) => x.app.id === id); if (t) show(t); }
     else if (wasOpen) { wasOpen = false; hide(); }
@@ -303,14 +307,41 @@ const sheet = new Spring(0, (p) => {
   panel.style.visibility = panelOpen || p > .01 ? 'visible' : 'hidden'; // hiding it for even one frame drops the focus
 }, .3);
 const items = () => [...panel.querySelectorAll('.page:not([hidden]) button:not([hidden])')];
-const inLooks = () => !$('#looks').hidden;
-function showLooks(on) {
-  $('#looks').hidden = !on; $('#menu').hidden = on;
-  (on ? lookButtons.find((b) => b.dataset.look === look) : $('#look')).focus({ preventScroll: true });
+const subPage = () => panel.querySelector('.page:not(#menu):not([hidden])');
+const PAGES = { look: 'looks', phone: 'pair' }; // the button that opens each page
+function showPage(id) { // no id: back to the main menu
+  const from = subPage()?.id;
+  if (from === 'pair') post('/api/remote/cancel').catch(() => {});
+  for (const p of panel.querySelectorAll('.page')) p.hidden = p.id !== (id || 'menu');
+  const opener = Object.keys(PAGES).find((k) => PAGES[k] === from);
+  const at = id === 'looks' ? lookButtons.find((b) => b.dataset.look === look) : id ? $('#' + id + ' .backto') : opener ? $('#' + opener) : items()[0];
+  at.focus({ preventScroll: true });
+  if (id === 'pair') pairPhone();
+}
+
+/* ---------- Phone remote ---------- */
+let pairTimer;
+async function pairPhone() {
+  clearTimeout(pairTimer);
+  const box = $('#code'), help = $('#pairhelp');
+  box.replaceChildren(); help.textContent = 'Getting a code…'; $('#forget').hidden = true;
+  try {
+    const { code, phones } = await (await post('/api/remote/pair')).json();
+    if ($('#pair').hidden) return post('/api/remote/cancel');
+    const n = code.length;
+    let d = '';
+    code.forEach((row, y) => { for (const m of row.matchAll(/1+/g)) d += `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; });
+    box.innerHTML = `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
+    help.textContent = 'Install the Media Box Remote app on your iPhone, then point its Camera at this code.';
+    $('#forget').hidden = !phones;
+    $('#forget span').textContent = phones === 1 ? 'Forget Paired Phone' : `Forget ${phones} Phones`;
+    pairTimer = setTimeout(() => { if (!$('#pair').hidden && panelOpen) pairPhone(); }, 280000); // a code lasts five minutes
+  } catch (e) { help.textContent = e.message; }
 }
 function togglePanel(on) {
   panelOpen = on; panel.inert = !on; status_.setAttribute('aria-expanded', on);
-  if (on) { panel.style.visibility = 'visible'; $('#looks').hidden = true; $('#menu').hidden = false; }
+  if (on) panel.style.visibility = 'visible';
+  if (on || subPage()?.id === 'pair') showPage();
   sheet.to(on ? 1 : 0); dim.to(on ? .5 : 0);
   (on ? items()[0] : status_).focus({ preventScroll: true });
 }
@@ -322,8 +353,12 @@ status_.addEventListener('click', () => togglePanel(!panelOpen));
 panel.addEventListener('pointermove', (e) => { const b = e.target.closest('button'); if (b && moved(e)) b.focus(); });
 panel.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'look') return showLooks(true);
-  if (b.id === 'lookback') return showLooks(false);
+  if (PAGES[b.id]) return showPage(PAGES[b.id]);
+  if (b.classList.contains('backto')) return showPage();
+  if (b.id === 'forget') {
+    try { await post('/api/remote/forget'); showPage(); toast('Paired phones forgotten'); } catch (err) { toast(err.message); }
+    return;
+  }
   if (b.dataset.look) return setLook(b.dataset.look); // stays open so you can try another
   togglePanel(false);
   try { await post('/api/power/' + b.dataset.power); } catch (err) { toast(err.message); }
@@ -342,8 +377,8 @@ function move(dx, dy) {
   if (panelOpen) {
     const l = items(), i = l.indexOf(document.activeElement);
     if (dy) l[Math.max(0, Math.min(l.length - 1, i + dy))].focus();
-    else if (dx > 0 && l[i]?.id === 'look') showLooks(true);
-    else if (dx < 0 && inLooks()) showLooks(false);
+    else if (dx > 0 && PAGES[l[i]?.id]) showPage(PAGES[l[i].id]);
+    else if (dx < 0 && subPage()) showPage();
     return;
   }
   if (scene) return sceneMove(dx, dy);
@@ -360,7 +395,7 @@ function move(dx, dy) {
 }
 function back() {
   if (isOpen()) { post('/api/home').catch(() => {}); return; }
-  if (panelOpen && inLooks()) showLooks(false); else if (panelOpen) togglePanel(false); else focusTile(0);
+  if (panelOpen && subPage()) showPage(); else if (panelOpen) togglePanel(false); else focusTile(0);
 }
 const press = () => { if (!isOpen()) document.activeElement.click(); };
 const KEYS = { ArrowLeft: () => move(-1, 0), ArrowRight: () => move(1, 0), ArrowUp: () => move(0, -1), ArrowDown: () => move(0, 1), Escape: back, Backspace: back, BrowserBack: back, GoBack: back };

@@ -32,7 +32,7 @@ apt-get update -q
 tv=()
 [ "$desktop" = 1 ] || tv=(xserver-xorg xinit x11-xserver-utils openbox lightdm lightdm-gtk-greeter unclutter
   pulseaudio-utils pavucontrol polkitd dbus-user-session)
-apt-get install -y -q --no-install-recommends fonts-inter fonts-noto-core curl ca-certificates "${tv[@]}"
+apt-get install -y -q --no-install-recommends fonts-inter fonts-noto-core curl ca-certificates xdotool "${tv[@]}"
 # Keep the sound system that is there; only add one to a bare install.
 if [ "$desktop" = 0 ] && ! command -v pipewire >/dev/null && ! command -v pulseaudio >/dev/null; then
   apt-get install -y -q --no-install-recommends pipewire pipewire-pulse pipewire-alsa wireplumber
@@ -55,6 +55,14 @@ if [ "$desktop" = 0 ] && [ -n "$dm" ] && [ "$(basename "$dm")" != lightdm ]; the
   install -d /usr/local/lib/mediabox
   basename "$dm" >/usr/local/lib/mediabox/previous-dm # uninstall.sh switches back
 fi
+
+step "Letting the phone remote type and point"
+# Whoever is signed in at the laptop may create a virtual keyboard and mouse.
+install -d /etc/udev/rules.d /etc/modules-load.d
+echo 'KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"' >/etc/udev/rules.d/70-mediabox.rules
+echo uinput >/etc/modules-load.d/mediabox.conf
+modprobe uinput 2>/dev/null || true
+if udevadm control --reload 2>/dev/null; then udevadm trigger --action=change /sys/class/misc/uinput 2>/dev/null || true; fi
 
 step "Installing Media Box"
 install -m 755 mediabox /usr/local/bin/mediabox

@@ -80,6 +80,20 @@ With `--desktop-app`, you can skip the restart: open Media Box from your app men
 
 Closing the lid doesn't turn the laptop off. Leave space around it so it can cool.
 
+## 7. Use your iPhone as the remote
+
+You need a Mac with Xcode and a free Apple Account. The iPhone needs iOS 18 or later, on the same Wi-Fi as the laptop.
+
+1. Download this project (**Code**, then **Download ZIP**) and open `ios/MediaBoxRemote.xcodeproj`.
+2. Connect the iPhone with a cable. On the iPhone, turn on **Settings > Privacy & Security > Developer Mode**.
+3. In Xcode, select **MediaBoxRemote** at the top of the file list, open **Signing & Capabilities**, and choose your name under **Team**. If Xcode says the bundle identifier is taken, change it to something of your own.
+4. Choose your iPhone at the top of the window and press **Run**. The first time, the iPhone asks you to trust your account in **Settings > General > VPN & Device Management**.
+5. On the TV, open the clock menu and choose **Phone Remote**. Point the iPhone's Camera at the code, tap the link, then **Pair**. Allow access to devices on your network when asked.
+
+With a free account the app stops opening after 7 days. Press **Run** again to renew it; you stay paired.
+
+On Windows, allow Media Box through the firewall on private networks when Windows asks. On a Linux desktop that uses Wayland, such as GNOME, the keyboard can only type the letters on a US keyboard. The full-screen TV version types any letter.
+
 ## If something goes wrong
 
 | Problem | Try this |
@@ -89,6 +103,8 @@ Closing the lid doesn't turn the laptop off. Leave space around it so it can coo
 | A video won't play | Update Chrome from the normal desktop. If it still fails, the service may block Linux |
 | "This system signs in with gdm3" | You have version 0.1.2 or older. Download the [latest one](https://github.com/uchkunovdaniel/mediabox/releases/latest), which handles GNOME |
 | No internet in Media Box | Go to the normal desktop and open **Advanced Network Configuration**. Choose your network, then **Wi-Fi Security**. Click the icon in the password box and pick **Store the password for all users** |
+| The iPhone can't find Media Box | Check that both are on the same Wi-Fi, not a guest network. On the iPhone, turn on **Settings > Privacy & Security > Local Network** for Media Box. If you use a firewall, allow port 47801 |
+| The iPhone opens apps but can't move the pointer | Run the Media Box installer again, then restart |
 | "apps.json has a mistake" | Check for a missing comma or quote. The standard apps show until it's fixed |
 | You need the normal desktop | Press Ctrl+Alt+Backspace, then choose Xfce or GNOME at the sign-in screen |
 
@@ -98,6 +114,7 @@ Media Box is one small Go program with no outside libraries.
 
 - It serves the home screen to a full-screen Chrome window, at an address only the laptop itself can reach.
 - Choosing a tile opens that service in a second Chrome window. Going home closes it, so only one app uses memory at a time.
+- The phone remote is a separate, encrypted connection on port 47801. It opens only when you choose Phone Remote or have a paired phone. The code on the TV carries the box's certificate fingerprint and a one-time key.
 - Requests to open apps or shut down need a special header, so a website you visit can't control the box.
 
 | File | Purpose |
@@ -110,6 +127,9 @@ Media Box is one small Go program with no outside libraries.
 | `main.go`, `server.go` | Start-up and the local server |
 | `browser.go` | Finding Chrome or Edge, opening and closing apps |
 | `config.go` | Reading and checking `apps.json` |
+| `remote.go`, `qr.go` | Pairing and talking to the iPhone app |
+| `input_linux.go`, `input_windows.go` | The virtual keyboard and mouse |
+| `ios/` | The iPhone remote. `project.yml` makes the Xcode project with XcodeGen |
 | `system_unix.go`, `system_windows.go` | Power controls, and the Home key on Windows |
 | `linux/`, `windows/` | Installers and session files |
 
