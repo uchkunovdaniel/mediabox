@@ -18,4 +18,14 @@ cards='	Name: alsa_card.pci-0000_00_1f.3
 		output:hdmi-stereo-extra1+input:analog-stereo: HDMI 2 + mic (sinks: 1, sources: 1, priority: 5765, available: yes)
 		output:hdmi-stereo-extra1: Digital Stereo (HDMI 2) Output (sinks: 1, sources: 0, priority: 5700, available: yes)'
 ok "$(pick_hdmi <<<"$cards")" "alsa_card.pci-0000_00_1f.3 output:hdmi-stereo-extra1" "HDMI sound"
+offers alsa_card.pci-0000_00_1f.3 output:hdmi-stereo-extra1 <<<"$cards"; ok $? 0 "saved sound output is there"
+offers alsa_card.pci-0000_00_1f.3 output:hdmi-stereo <<<"$cards"; ok $? 1 "saved sound output is unplugged"
+has_mode HDMI-1 3840x2160 <<<"$both"; ok $? 0 "saved picture size is offered"
+has_mode eDP-1 3840x2160 <<<"$both"; ok $? 1 "saved picture size is another screen's"
+export XDG_CONFIG_HOME=$(mktemp -d); mkdir "$XDG_CONFIG_HOME/mediabox"
+ok "$(chosen sound)" "" "nothing chosen yet"
+printf 'picture HDMI-1 1280x720\nsound card.x output:y\n' >"$XDG_CONFIG_HOME/mediabox/tv.conf"
+ok "$(chosen picture)" "HDMI-1 1280x720" "chosen picture"
+ok "$(chosen sound)" "card.x output:y" "chosen sound"
+rm -r "$XDG_CONFIG_HOME"
 exit ${bad:-0}

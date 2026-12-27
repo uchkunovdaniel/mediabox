@@ -56,7 +56,7 @@ let look = [query.get('theme'), localStorage.getItem('look')].find((x) => x in L
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 function applyLook() {
   const h = new Date().getHours(), dark = look !== 'light' && (look !== 'auto' || h < 9 || h >= 17);
-  $('#lookname').textContent = LOOKS[look];
+  $('#look .now').textContent = LOOKS[look];
   for (const b of lookButtons) b.setAttribute('aria-checked', b.dataset.look === look);
   if (look in SCENES) return enter(look);
   if (wanted) leave();
@@ -230,7 +230,7 @@ function reveal(i) {
 }
 
 /* ---------- Open and return: the rows slide away from the poster, then come back ---------- */
-let current = null;
+let current = null, busy = ''; // busy: whatever is open, also when it has no tile
 const isOpen = () => current !== null && grow.target === 1;
 const grow = new Spring(0, (p) => {
   if (!current) return;
@@ -274,8 +274,8 @@ function hide() {
   $('#hint').classList.remove('on');
   if (current) { focusTile(current.t.i); grow.to(0); }
 }
-async function post(path) {
-  const r = await fetch(path, { method: 'POST', headers: { 'X-Mediabox': '1' } });
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'X-Mediabox': '1' }, body: body && JSON.stringify(body) });
   if (!r.ok) throw new Error((await r.text()).trim());
   return r;
 }
@@ -288,10 +288,12 @@ async function open_(t) {
 function listen() {
   let wasOpen = false;
   const events = new EventSource('/api/events');
-  events.addEventListener('key', (e) => ({ left: KEYS.ArrowLeft, right: KEYS.ArrowRight, up: KEYS.ArrowUp, down: KEYS.ArrowDown, enter: press, back })[JSON.parse(e.data)]?.());
+  events.addEventListener('key', (e) => stir() || ({ left: KEYS.ArrowLeft, right: KEYS.ArrowRight, up: KEYS.ArrowUp, down: KEYS.ArrowDown, enter: press, back })[JSON.parse(e.data)]?.());
   events.addEventListener('paired', (e) => { if (panelOpen) togglePanel(false); toast(`${JSON.parse(e.data)} is now a remote`); });
+  events.addEventListener('link', (e) => { stir(); if (panelOpen) togglePanel(false); toast(`Opening ${JSON.parse(e.data)} from your phone`); });
   events.onmessage = (e) => {
-    const id = JSON.parse(e.data);
+    const id = busy = JSON.parse(e.data);
+    stir();
     if (id) { wasOpen = true; const t = tiles.find((x) => x.app.id === id); if (t) show(t); }
     else if (wasOpen) { wasOpen = false; hide(); refresh(); }
   };
@@ -334,15 +336,37 @@ const sheet = new Spring(0, (p) => {
 }, .3);
 const items = () => [...panel.querySelectorAll('.page:not([hidden]) button:not([hidden])')];
 const subPage = () => panel.querySelector('.page:not(#menu):not([hidden])');
-const PAGES = { look: 'looks', phone: 'pair' }; // the button that opens each page
-function showPage(id) { // no id: back to the main menu
-  const from = subPage()?.id;
-  if (from === 'pair') post('/api/remote/cancel').catch(() => {});
-  for (const p of panel.querySelectorAll('.page')) p.hidden = p.id !== (id || 'menu');
-  const opener = Object.keys(PAGES).find((k) => PAGES[k] === from);
-  const at = id === 'looks' ? lookButtons.find((b) => b.dataset.look === look) : id ? $('#' + id + ' .backto') : opener ? $('#' + opener) : items()[0];
-  at.focus({ preventScroll: true });
-  if (id === 'pair') pairPhone();
+// The button that opens each page. The pages after the first two are in pages.js.
+const PAGES = { look: 'looks', phone: 'pair', arrange: 'apps', prefs: 'settings', news: 'updates', wifi: 'wifis', sound: 'sounds', picture: 'pictures', 'saver-set': 'savers', software: 'updates' };
+const LOAD = { pair: () => pairPhone() }, LEAVE = { pair: () => post('/api/remote/cancel').catch(() => {}) }; // run as a page opens and closes
+const cameFrom = {}; // where you were on each page, to return there
+const keyOf = (el) => el?.dataset?.key || el?.id;
+function showPage(id = 'menu', returning) {
+  const from = panel.querySelector('.page:not([hidden])');
+  if (from.id !== id) {
+    if (!returning) cameFrom[from.id] = keyOf(document.activeElement);
+    LEAVE[from.id]?.();
+  }
+  for (const p of panel.querySelectorAll('.page')) p.hidden = p.id !== id;
+  panel.scrollTop = 0;
+  const was = returning && items().find((b) => keyOf(b) === cameFrom[id]);
+  goTo(was || (id === 'looks' ? lookButtons.find((b) => b.dataset.look === look) : items()[id === 'settings' ? 1 : 0]));
+  LOAD[id]?.(returning && cameFrom[id]);
+  fitPanel();
+}
+const leavePage = () => showPage(subPage().dataset.parent, true);
+function goTo(el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
+// Some themes hang the menu above a button near the bottom. A tall page starts at the top instead.
+function fitPanel() {
+  panel.style.top = panel.style.bottom = panel.style.maxHeight = '';
+  const edge = 40 * unit();
+  if (!scene || look === 'type') { // below the clock: a long list scrolls
+    const room = innerHeight - panel.offsetTop - edge, rows = items().map((b) => b.offsetTop + b.offsetHeight / 2);
+    // Cut it through the middle of a row, so it's clear that there is more.
+    panel.style.maxHeight = (panel.scrollHeight > room && rows.findLast((y) => y < room) || room) + 'px';
+    return;
+  }
+  if (panel.offsetTop < edge || panel.offsetTop + panel.offsetHeight > innerHeight - edge) { panel.style.top = edge + 'px'; panel.style.bottom = 'auto'; }
 }
 
 /* ---------- Phone remote ---------- */
@@ -367,22 +391,23 @@ async function pairPhone() {
 function togglePanel(on) {
   panelOpen = on; panel.inert = !on; status_.setAttribute('aria-expanded', on);
   if (on) panel.style.visibility = 'visible';
-  if (on || subPage()?.id === 'pair') showPage();
+  if (on || subPage()) showPage('menu');
   sheet.to(on ? 1 : 0); dim.to(on ? .5 : 0);
-  (on ? items()[0] : status_).focus({ preventScroll: true });
+  if (on) goTo(items()[0]); else status_.focus({ preventScroll: true });
 }
 function setLook(name) {
   localStorage.setItem('look', look = name);
   applyLook();
 }
 status_.addEventListener('click', () => togglePanel(!panelOpen));
-panel.addEventListener('pointermove', (e) => { const b = e.target.closest('button'); if (b && moved(e)) b.focus(); });
+panel.addEventListener('pointermove', (e) => { const b = e.target.closest('button'); if (moved(e) && b && !holding()) b.focus({ preventScroll: true }); });
 panel.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (PAGES[b.id]) return showPage(PAGES[b.id]);
-  if (b.classList.contains('backto')) return showPage();
+  if (b.classList.contains('backto')) return leavePage();
+  if (b.act) return b.act(); // set in pages.js
   if (b.id === 'forget') {
-    try { await post('/api/remote/forget'); showPage(); toast('Paired phones forgotten'); } catch (err) { toast(err.message); }
+    try { await post('/api/remote/forget'); leavePage(); toast('Paired phones forgotten'); } catch (err) { toast(err.message); }
     return;
   }
   if (b.dataset.look) return setLook(b.dataset.look); // stays open so you can try another
@@ -402,9 +427,11 @@ function move(dx, dy) {
   if (isOpen()) return;
   if (panelOpen) {
     const l = items(), i = l.indexOf(document.activeElement);
-    if (dy) l[Math.max(0, Math.min(l.length - 1, i + dy))].focus();
+    if (typingMove(dx, dy) || heldMove(dy)) return;
+    if (dy) goTo(l[Math.max(0, Math.min(l.length - 1, i + dy))]);
+    else if (l[i]?.slide) l[i].slide(dx);
     else if (dx > 0 && PAGES[l[i]?.id]) showPage(PAGES[l[i].id]);
-    else if (dx < 0 && subPage()) showPage();
+    else if (dx < 0 && subPage()) leavePage();
     return;
   }
   if (scene) return sceneMove(dx, dy);
@@ -421,11 +448,13 @@ function move(dx, dy) {
 }
 function back() {
   if (isOpen()) { post('/api/home').catch(() => {}); return; }
-  if (panelOpen && subPage()) showPage(); else if (panelOpen) togglePanel(false); else focusTile(0);
+  if (letGo()) return;
+  if (panelOpen && subPage()) leavePage(); else if (panelOpen) togglePanel(false); else focusTile(0);
 }
-const press = () => { if (!isOpen()) document.activeElement.click(); };
+const press = () => { if (isOpen()) return; if (document.activeElement === field) submit(); else document.activeElement.click(); };
 const KEYS = { ArrowLeft: () => move(-1, 0), ArrowRight: () => move(1, 0), ArrowUp: () => move(0, -1), ArrowDown: () => move(0, 1), Escape: back, Backspace: back, BrowserBack: back, GoBack: back };
 addEventListener('keydown', (e) => {
+  if (typed(e)) return;
   if (e.key === 'Tab') return e.preventDefault();
   if ((e.key === 'Enter' || e.key === ' ') && (e.repeat || isOpen())) return e.preventDefault();
   if (KEYS[e.key]) { e.preventDefault(); KEYS[e.key](); }
@@ -439,6 +468,7 @@ function pads() {
   if (document.hasFocus()) for (const p of all) {
     const b = (i) => p.buttons[i]?.pressed, now = performance.now();
     const state = { l: b(14) || p.axes[0] < -.6, r: b(15) || p.axes[0] > .6, u: b(12) || p.axes[1] < -.6, d: b(13) || p.axes[1] > .6, a: b(0), b: b(1) };
+    if (Object.values(state).some(Boolean) && stir()) for (const k in state) held[p.index + k] = Infinity; // it only woke the screen
     const act = { l: () => move(-1, 0), r: () => move(1, 0), u: () => move(0, -1), d: () => move(0, 1), a: press, b: back };
     for (const k in state) {
       const id = p.index + k;
@@ -461,7 +491,7 @@ addEventListener('focus', () => { if (document.activeElement === document.body) 
   try {
     const c = await (await fetch('/api/config')).json();
     fill(c.apps);
-    $('#exit').hidden = c.kiosk;
+    setUp(c);
     $('[data-power=sleep]').hidden = !c.canSleep;
     if (c.closeToReturn) $('#hint').textContent = 'Close the window to come back';
     if (c.warning) toast(c.warning);

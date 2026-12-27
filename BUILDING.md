@@ -75,7 +75,7 @@ If it warns that a Wi-Fi password is saved only for your desktop, follow the ste
 
 With `--desktop-app`, you can skip the restart: open Media Box from your app menu. Services open in their own window, and closing it brings you back. To use a key instead, open your desktop's keyboard settings and add a shortcut, such as F9, for the command `mediabox home`. To switch later, run the installer again with or without the option, then restart.
 
-**To update later**, run `sudo mediabox-setup --update` and restart. It downloads only Media Box, about 4 MB, and keeps your set-up. Chrome and Debian update with `sudo apt update && sudo apt full-upgrade`. To remove Media Box, run `sudo mediabox-setup --uninstall`.
+**To update later**, choose **Update** at the top of the clock menu when it appears, or run `sudo mediabox-setup --update` and restart. It downloads only Media Box, about 4 MB, and keeps your set-up. Chrome and Debian update with `sudo apt update && sudo apt full-upgrade`. To remove Media Box, run `sudo mediabox-setup --uninstall`.
 
 ## 6. Connect the TV
 
@@ -92,7 +92,7 @@ You need a Mac with Xcode and a free Apple Account. The iPhone needs iOS 18 or l
 
 1. Download this project (**Code**, then **Download ZIP**) and open `ios/MediaBoxRemote.xcodeproj`.
 2. Connect the iPhone with a cable. On the iPhone, turn on **Settings > Privacy & Security > Developer Mode**.
-3. In Xcode, select **MediaBoxRemote** at the top of the file list, open **Signing & Capabilities**, and choose your name under **Team**. If Xcode says the bundle identifier is taken, change it to something of your own.
+3. In Xcode, select **MediaBoxRemote** at the top of the file list, open **Signing & Capabilities**, and choose your name under **Team**. Do the same for **Share**, which puts Media Box in the Share menu. If Xcode says the bundle identifier is taken, change it to something of your own.
 4. Choose your iPhone at the top of the window and press **Run**. The first time, the iPhone asks you to trust your account in **Settings > General > VPN & Device Management**.
 5. On the TV, open the clock menu and choose **Phone Remote**. Point the iPhone's Camera at the code, tap the link, then **Pair**. Allow access to devices on your network when asked.
 
@@ -105,15 +105,17 @@ On Windows, allow Media Box through the firewall on private networks when Window
 | Problem | Try this |
 |---|---|
 | "SSL peer certificate … was not OK" when installing | The laptop's clock is probably wrong. Set it, for example `sudo date -s "2026-12-31 18:30"`, then run the installer again |
-| No sound on the TV | Press Ctrl+Alt+S, open **Configuration**, and choose an HDMI output |
+| No sound on the TV | In the clock menu, open **Settings > Sound** and choose the TV. If it isn't there, press Ctrl+Alt+S, open **Configuration**, and choose an HDMI output |
 | Picture only on the laptop | Restart with the TV on and the cable already plugged in |
 | A video won't play | Update Chrome from the normal desktop. If it still fails, the service may block Linux |
 | "This system signs in with gdm3" | You have version 0.1.2 or older. Download the [latest one](https://github.com/uchkunovdaniel/mediabox/releases/latest), which handles GNOME |
-| No internet in Media Box | Go to the normal desktop and open **Advanced Network Configuration**. Choose your network, then **Wi-Fi Security**. Click the icon in the password box and pick **Store the password for all users** |
+| No internet in Media Box | In the clock menu, open **Settings > Wi-Fi** and join your network |
+| Video stutters | Close the app, open **Settings > Picture** and choose 720p |
+| Media Box isn't in the iPhone's Share menu | In the Share menu, tap **More** and turn it on. If you had the app before 0.1.14, install the new version and open it once |
 | The iPhone can't find Media Box | Check that both are on the same Wi-Fi, not a guest network. On the iPhone, turn on **Settings > Privacy & Security > Local Network** for Media Box. If you use a firewall, allow port 47801 |
 | The iPhone opens apps but can't move the pointer | Run the Media Box installer again, then restart |
 | "apps.json has a mistake" | Check for a missing comma or quote. The standard apps show until it's fixed |
-| You need the normal desktop | Press Ctrl+Alt+Backspace, then choose Xfce or GNOME at the sign-in screen |
+| You need the normal desktop | In the clock menu, choose **Exit to Desktop**. If the menu doesn't open, press Ctrl+Alt+Backspace and choose Xfce or GNOME at the sign-in screen |
 
 ## How it works
 
@@ -122,6 +124,9 @@ Media Box is one small Go program with no outside libraries.
 - It serves the home screen to a full-screen Chrome window, at an address only the laptop itself can reach.
 - Choosing a tile opens that service in a second Chrome window. Going home closes it, so only one app uses memory at a time.
 - The phone remote is a separate, encrypted connection on port 47801. It opens only when you choose Phone Remote or have a paired phone. The code on the TV carries the box's certificate fingerprint and a one-time key.
+- Twice a day at most, it asks GitHub for the newest version number. Installing it is up to you.
+- Software Update may start one fixed system job without a password, and nothing else. The TV version may also save Wi-Fi networks.
+- Changes made on screen go in `layout.json`, `tv.conf` and `settings.json`, next to `apps.json`, which Media Box never rewrites.
 - Requests to open apps or shut down need a special header, so a website you visit can't control the box.
 
 | File | Purpose |
@@ -131,9 +136,13 @@ Media Box is one small Go program with no outside libraries.
 | `ui/posters.js` | The poster drawings for Dark, Light and Automatic |
 | `ui/logos.js` | The services' logos |
 | `ui/themes.js`, `ui/themes.css`, `ui/fonts/` | Big Type, The Shelf, The Tuner and Colour Wall |
+| `ui/pages.js`, `ui/saver.js` | The menu's pages, the on-screen keyboard and the screensaver |
 | `main.go`, `server.go` | Start-up and the local server |
 | `browser.go` | Finding Chrome or Edge, opening and closing apps |
 | `config.go` | Reading and checking `apps.json` |
+| `layout.go` | Arrange Apps: order, names, hidden apps and added websites |
+| `tv.go` | Wi-Fi, sound and picture settings (Linux) |
+| `update.go`, `tools.go`, `photos.go` | Software Update, Terminal and Exit to Desktop, and the screensaver's pictures |
 | `installed.go` | Finding web apps installed from Chrome (Linux) |
 | `linux/mediabox-setup` | Downloads a release, then installs, updates or removes it |
 | `VERSION` | The version number. Releases are tagged with it, with a `v` in front |

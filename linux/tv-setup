@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sends picture and sound to the TV when one is plugged in, and keeps the
-# laptop's own screen otherwise.
+# laptop's own screen otherwise. Choices made in the menu, in tv.conf, come first.
 
 pick_outputs() { # stdin: xrandr --query; prints "<tv output> <laptop output>"
   awk '$2=="connected" { if ($1 ~ /^(eDP|LVDS|DSI)/) lap=$1; else if (tv=="") tv=$1 } END { print (tv==""?"-":tv), (lap==""?"-":lap) }'
@@ -19,20 +19,53 @@ pick_hdmi() { # stdin: pactl list cards; prints "<card> <profile>" for a plugged
     }'
 }
 
+offers() { # stdin: pactl list cards; $1: card, $2: profile; true if it can be used now
+  awk -v c="$1" -v p="$2:" '/^[ \t]*Name: / { on=($2==c) } on && $1==p && !/available: no/ { f=1 } END { exit !f }'
+}
+
+chosen() { # $1: "picture" or "sound"; prints what was chosen in the menu
+  sed -n "s/^$1 //p" "${XDG_CONFIG_HOME:-$HOME/.config}/mediabox/tv.conf" 2>/dev/null | tail -n 1
+}
+
+has_mode() { # stdin: xrandr --query; $1: output, $2: size
+  awk -v o="$1" -v m="$2" '/^[^ ]/ { on=($1==o) } on && $1==m { f=1 } END { exit !f }'
+}
+
 [ "${BASH_SOURCE[0]}" = "$0" ] || return 0
 
 q=$(xrandr --query)
 read -r tv lap <<<"$(pick_outputs <<<"$q")"
-[ "$tv" = "-" ] && exit 0
+read -r screen size <<<"$(chosen picture)"
+if [ "$tv" = "-" ]; then
+  if [ "$screen" = "$lap" ] && has_mode "$lap" "$size" <<<"$q"; then xrandr --output "$lap" --mode "$size"; fi
+fi
 
 # 1080p is the most these services send to a Linux browser, and it is
 # far lighter than 4K on an old graphics chip.
-if has_1080p "$tv" <<<"$q"; then mode=(--mode 1920x1080); else mode=(--auto); fi
-if [ "$lap" = "-" ]; then
+if [ "$screen" = "$tv" ] && has_mode "$tv" "$size" <<<"$q"; then mode=(--mode "$size")
+elif has_1080p "$tv" <<<"$q"; then mode=(--mode 1920x1080); else mode=(--auto); fi
+if [ "$tv" = "-" ]; then
+  :
+elif [ "$lap" = "-" ]; then
   xrandr --output "$tv" "${mode[@]}" --primary
 else
   xrandr --output "$tv" "${mode[@]}" --primary --output "$lap" --off
 fi
+
+read -r card profile <<<"$(chosen sound)"
+if [ -n "$card" ]; then
+  for _ in 1 2 3 4 5; do
+    if [ -z "$profile" ]; then
+      pactl set-default-sink "$card" 2>/dev/null && exit 0
+    elif LC_ALL=C pactl list cards 2>/dev/null | offers "$card" "$profile"; then
+      pactl set-card-profile "$card" "$profile" && sink=$(pactl list short sinks | awk -v c="${card#*.}" 'index($2, c) { print $2; exit }') &&
+        [ -n "$sink" ] && pactl set-default-sink "$sink"
+      exit 0
+    fi
+    sleep 1
+  done # not there now, perhaps because the TV is off
+fi
+[ "$tv" != "-" ] || exit 0
 
 for _ in 1 2 3 4 5 6 7 8 9 10; do # the sound server may still be starting
   read -r card profile <<<"$(LC_ALL=C pactl list cards 2>/dev/null | pick_hdmi)"

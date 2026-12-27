@@ -50,3 +50,18 @@ struct GlideTests {
         #expect(Glide.gain(speed: 100_000) == 4.5)
     }
 }
+
+struct SharedLinkTests {
+    @Test(arguments: [
+        ("Watch this https://youtu.be/abc?si=1 tonight", "https://youtu.be/abc?si=1"),
+        ("me@example.com or http://example.com/a", "http://example.com/a"),
+    ])
+    func `finds the address in a sentence`(text: String, address: String) {
+        #expect(SharedLink.first(in: text)?.absoluteString == address)
+    }
+
+    @Test(arguments: ["no address", "me@example.com", "tel:123", "file:///etc/hosts"])
+    func `ignores anything else`(text: String) {
+        #expect(SharedLink.first(in: text) == nil)
+    }
+}

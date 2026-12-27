@@ -21,6 +21,8 @@ final class Remote {
     private(set) var hasPointer = true
     private(set) var canSleep = true
     private(set) var problem: String?
+    /// The page sent with `open(link:)` is on the TV.
+    private(set) var linkOpened = false
     /// Why the box can't be reached, as far as this phone can tell.
     private(set) var obstacle = Obstacle.silent
 
@@ -34,6 +36,7 @@ final class Remote {
     }
 
     @ObservationIgnored private var link: NWConnection?
+    @ObservationIgnored private var page: URL?
     @ObservationIgnored private var lines = LineBuffer()
     @ObservationIgnored private var hostIndex = 0
     @ObservationIgnored private var active = false
@@ -45,6 +48,16 @@ final class Remote {
     init(box: Box? = BoxStore.load()) {
         self.box = box
         status = box == nil ? .unpaired : .connecting
+    }
+
+    /// What the TV shows. The box can also open things that aren't in the list.
+    var runningName: String {
+        switch running {
+        case nil: "Home"
+        case "link": "Web Page"
+        case "terminal": "Terminal"
+        default: runningApp?.name ?? "Open App"
+        }
     }
 
     var runningApp: Reply.App? { apps.first { $0.id == running } }
@@ -198,6 +211,12 @@ final class Remote {
             status = .connected
             retry?.cancel()
             startPulse()
+            if let page {
+                if reply.links == true { send(Command(t: "link", s: page.absoluteString)) } else { show(problem: "Update Media Box on the laptop first.") }
+            }
+        case "opened":
+            linkOpened = true
+            page = nil
         case "state":
             running = reply.id.flatMap { $0.isEmpty ? nil : $0 }
         case "refused":
@@ -240,6 +259,13 @@ final class Remote {
 
     func press(_ key: Key) { send(Command(t: "key", id: key.rawValue)) }
     func open(_ app: Reply.App) { send(Command(t: "open", id: app.id)) }
+    /// Connects, then opens a web page on the TV.
+    func open(link url: URL) {
+        page = url
+        linkOpened = false
+        resume()
+    }
+
     func home() { send(Command(t: "home")) }
     func power(_ action: String) { send(Command(t: "power", id: action)) }
     func type(_ text: String) { send(Command(t: "text", s: text)) }

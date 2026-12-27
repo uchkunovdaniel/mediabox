@@ -32,7 +32,8 @@ extension Data {
     }
 }
 
-/// Keeps the paired box in the Keychain, on this phone only.
+/// Keeps the paired box in the Keychain, on this phone only. New items go to the first
+/// group in the entitlements, which the share button can read too.
 enum BoxStore {
     private static let query: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: "mediabox", kSecAttrAccount: "box"]
 
@@ -68,6 +69,8 @@ struct Reply: Decodable {
         let id: String
         let name: String
         var background: String?
+        /// Set when the app has a name of its own, which its logo wouldn't show.
+        var label: String?
     }
     let t: String
     var id: String?
@@ -78,6 +81,7 @@ struct Reply: Decodable {
     var apps: [App]?
     var pointer: Bool?
     var sleep: Bool?
+    var links: Bool?
 }
 
 /// Cuts a stream of bytes into lines.

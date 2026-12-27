@@ -31,6 +31,8 @@ type App struct {
 	Icon     string `json:"icon,omitempty"`
 	iconFile string
 	launcher []string
+
+	Hidden bool `json:"hidden,omitempty"` // by Arrange Apps on the home screen (see layout.go)
 }
 
 type Look struct {
@@ -44,6 +46,8 @@ type Config struct {
 	Apps         []App    `json:"apps"`
 
 	InstalledApps *bool `json:"installedApps,omitempty"` // false: don't show web apps installed from the browser
+
+	all []App // with the hidden ones
 }
 
 func (c *Config) find(id string) (App, bool) {
@@ -134,10 +138,18 @@ func loadConfig(dir string) (*Config, error) {
 	c, err := parseConfig(b)
 	if err != nil {
 		fallback, _ := parseConfig(defaultConfig)
-		withInstalled(fallback, dataDir())
+		_ = finish(fallback, dir)
 		return fallback, fmt.Errorf("apps.json has a mistake (%w). Showing the standard apps", err)
 	}
 	refreshLooks(c)
+	return c, finish(c, dir)
+}
+
+// finish adds what isn't in apps.json, then applies the changes made on screen.
+func finish(c *Config, dir string) error {
+	l, err := readLayout(dir)
+	l.add(c)
 	withInstalled(c, dataDir())
-	return c, nil
+	l.arrange(c)
+	return err
 }

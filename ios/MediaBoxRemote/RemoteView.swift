@@ -50,7 +50,7 @@ private struct Header: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(remote.runningApp?.name ?? "Home").font(.title2.bold())
+                Text(remote.runningName).font(.title2.bold())
                 Text(subtitle).font(.subheadline).opacity(0.75)
             }
             .accessibilityElement(children: .combine)

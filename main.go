@@ -91,6 +91,18 @@ func main() {
 	srv := &Server{dir: dir, host: host, runner: runner, power: power,
 		quit: func() { once.Do(func() { close(quit) }) }, subs: map[*sub]bool{}}
 	srv.remote = newRemote(srv, dir, *port+1)
+	srv.pictures = picturesDir()
+	srv.canUpdate = canUpdate()
+	srv.update = &Updater{look: newestRelease, install: installUpdate, done: func() {
+		if !kiosk() { // the menu says to open Media Box again
+			return
+		}
+		for runner.Running() != "" { // don't interrupt a film
+			time.Sleep(2 * time.Second)
+		}
+		_, _ = tool(5*time.Second, "", "openbox", "--reconfigure")
+		srv.quit() // linux/session starts the new version
+	}}
 	runner.notify = srv.broadcast
 	go func() { log.Fatal(http.Serve(ln, srv.handler())) }()
 	watchHomeKey(runner.Close)

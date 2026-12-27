@@ -114,10 +114,13 @@ func (r *Runner) Running() string {
 	return r.id
 }
 
-func (r *Runner) Open(a App) error {
+func (r *Runner) Open(a App) error { return r.open(a, false) }
+
+// open starts an app. With again, it does so even if that app is open already, for a page sent to it.
+func (r *Runner) open(a App, again bool) error {
 	r.launch.Lock()
 	defer r.launch.Unlock()
-	if r.Running() == a.ID {
+	if r.Running() == a.ID && !again {
 		return nil
 	}
 	r.stop()

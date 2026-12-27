@@ -7,7 +7,7 @@ settings:
   SWIFT_VERSION: "6.0"
   SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
   SWIFT_APPROACHABLE_CONCURRENCY: YES
-  MARKETING_VERSION: "0.1.7"
+  MARKETING_VERSION: "0.1.14"
   CURRENT_PROJECT_VERSION: "1"
   TARGETED_DEVICE_FAMILY: "1"
 targets:
@@ -15,6 +15,11 @@ targets:
     type: application
     platform: iOS
     sources: [MediaBoxRemote]
+    dependencies: [target: Share]
+    entitlements: &shared
+      path: MediaBoxRemote/MediaBoxRemote.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)io.github.uchkunovdaniel.mediabox.shared]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.uchkunovdaniel.mediabox.remote
       CODE_SIGN_STYLE: Automatic
@@ -31,10 +36,32 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: io.github.uchkunovdaniel.mediabox.remote
             CFBundleURLSchemes: [mediabox]
+  Share: # "Send to TV" in the share sheet
+    type: app-extension
+    platform: iOS
+    sources: [Share, MediaBoxRemote/Box.swift, MediaBoxRemote/Remote.swift]
+    entitlements: *shared
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.uchkunovdaniel.mediabox.remote.share
+      CODE_SIGN_STYLE: Automatic
+    info:
+      path: Share/Info.plist
+      properties:
+        CFBundleDisplayName: Send to TV
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: Media Box uses your Wi-Fi network to reach your TV.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
   Tests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources: [Tests, Share/SharedLink.swift]
     dependencies: [target: MediaBoxRemote]
     settings: { GENERATE_INFOPLIST_FILE: YES }
 schemes:

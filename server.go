@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
-	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 )
 
@@ -28,6 +29,14 @@ type Server struct {
 	quit   func()
 	power  func(string) error
 	remote *Remote
+
+	pictures string // the folder the screensaver may show
+	update   *Updater
+
+	canUpdate bool
+
+	trial  trial
+	layout sync.Mutex
 
 	mu   sync.Mutex
 	subs map[*sub]bool
@@ -92,12 +101,61 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("POST /api/power/{action}", func(w http.ResponseWriter, r *http.Request) {
 		action := r.PathValue("action")
 		if action == "exit" {
-			w.WriteHeader(http.StatusNoContent)
-			go s.quit()
+			reply(w, s.exit())
 			return
 		}
 		reply(w, s.power(action))
 	})
+	mux.HandleFunc("GET /api/apps", func(w http.ResponseWriter, _ *http.Request) {
+		c, err := loadConfig(s.dir)
+		if c == nil {
+			reply(w, err)
+			return
+		}
+		paint(c.all)
+		send(w, c.all)
+	})
+	mux.HandleFunc("POST /api/apps", func(w http.ResponseWriter, r *http.Request) {
+		var m arrangement
+		if !read(w, r, &m) {
+			return
+		}
+		id, err := s.change(m)
+		if err != nil {
+			reply(w, err)
+			return
+		}
+		send(w, id)
+	})
+	mux.HandleFunc("POST /api/site-name", func(w http.ResponseWriter, r *http.Request) {
+		var m arrangement
+		if !read(w, r, &m) {
+			return
+		}
+		address, err := typedAddress(m.URL)
+		if err != nil {
+			reply(w, err)
+			return
+		}
+		send(w, siteName(address))
+	})
+	mux.HandleFunc("GET /api/photos", s.photoList)
+	mux.HandleFunc("POST /api/photos/{choice}", s.photoChoice)
+	mux.HandleFunc("GET /photos/{name...}", s.photo)
+	mux.HandleFunc("GET /api/update", func(w http.ResponseWriter, r *http.Request) {
+		n, err := s.update.News(r.URL.Query().Has("now"))
+		if err != nil && n.State == "" {
+			n.Message = err.Error()
+		}
+		send(w, n)
+	})
+	mux.HandleFunc("POST /api/update", func(w http.ResponseWriter, _ *http.Request) {
+		s.update.Start()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	if kiosk() {
+		s.tvRoutes(mux)
+	}
 	return s.guard(mux)
 }
 
@@ -137,20 +195,82 @@ func (s *Server) config(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	paint(c.Apps)
-	out := map[string]any{"apps": c.Apps, "kiosk": os.Getenv("MEDIABOX_KIOSK") == "1", "canSleep": canSleep(),
+	out := map[string]any{"apps": c.Apps, "kiosk": kiosk(), "canSleep": canSleep(), "version": strings.TrimSpace(versionFile), "can": s.can(),
 		"closeToReturn": s.runner.windowed && runtime.GOOS != "windows"} // no Home key on a normal Linux desktop
 	if err != nil {
 		out["warning"] = err.Error()
 	}
+	send(w, out)
+}
+
+// can lists the menu's extra pages that work here.
+func (s *Server) can() map[string]bool {
+	tv := kiosk()
+	return map[string]bool{"wifi": tv && has("nmcli"), "sound": tv && has("pactl"), "picture": tv && has("xrandr"),
+		"terminal": tv && has("xterm"), "update": s.canUpdate}
+}
+
+// tvRoutes serves what only makes sense when Media Box is the whole session.
+func (s *Server) tvRoutes(mux *http.ServeMux) {
+	get := func(path string, f func(*http.Request) (any, error)) {
+		mux.HandleFunc("GET /api/"+path, func(w http.ResponseWriter, r *http.Request) {
+			v, err := f(r)
+			if err != nil {
+				reply(w, err)
+				return
+			}
+			send(w, v)
+		})
+	}
+	type choice struct {
+		ID       string `json:"id"`
+		Name     string `json:"name"`
+		Password string `json:"password"`
+		Volume   int    `json:"volume"`
+	}
+	post := func(path string, f func(choice) error) {
+		mux.HandleFunc("POST /api/"+path, func(w http.ResponseWriter, r *http.Request) {
+			var m choice
+			if read(w, r, &m) {
+				reply(w, f(m))
+			}
+		})
+	}
+	get("wifi", func(r *http.Request) (any, error) { return wifi(r.URL.Query().Has("scan")) })
+	post("wifi/on", func(choice) error { return wifiOn() })
+	post("wifi/join", func(m choice) error { return joinWifi(m.Name, m.Password) })
+	get("sound", func(*http.Request) (any, error) { return sound() })
+	post("sound", func(m choice) error { return s.chooseSound(m.ID) })
+	post("volume", func(m choice) error { return setVolume(m.Volume) })
+	get("picture", func(*http.Request) (any, error) { return picture() })
+	post("picture", func(m choice) error { return s.trial.try(m.ID) })
+	post("picture/keep", func(choice) error { return s.trial.keep(s.dir) })
+	post("picture/undo", func(choice) error { return s.trial.undo() })
+	post("terminal", func(choice) error { return s.runner.Open(terminalApp()) })
+}
+
+func send(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(out)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+// read takes a small JSON request. An empty one is fine.
+func read(w http.ResponseWriter, r *http.Request, v any) bool {
+	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(v)
+	if err != nil && !errors.Is(err, io.EOF) {
+		http.Error(w, "that request can't be read", http.StatusBadRequest)
+		return false
+	}
+	return true
 }
 
 func (s *Server) icon(w http.ResponseWriter, r *http.Request) {
 	if c, _ := loadConfig(s.dir); c != nil {
-		if a, ok := c.find(r.PathValue("id")); ok && a.iconFile != "" {
-			http.ServeFile(w, r, a.iconFile)
-			return
+		for _, a := range c.all {
+			if a.ID == r.PathValue("id") && a.iconFile != "" {
+				http.ServeFile(w, r, a.iconFile)
+				return
+			}
 		}
 	}
 	http.NotFound(w, r)
@@ -168,6 +288,20 @@ func (s *Server) openApp(id string) error {
 		return errNoApp
 	}
 	return s.runner.Open(a)
+}
+
+// openLink opens a page sent from a phone.
+func (s *Server) openLink(address string) error {
+	if err := webAddress(address); err != nil {
+		return err
+	}
+	c, err := loadConfig(s.dir)
+	if c == nil {
+		return err
+	}
+	a := c.linkApp(address)
+	s.announce("link", a.Name)
+	return s.runner.open(a, true)
 }
 
 // phones serves the Phone Remote page of the menu.
@@ -195,8 +329,7 @@ func (s *Server) phones(w http.ResponseWriter, r *http.Request) {
 			}
 			rows[y] = string(b)
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"code": rows, "phones": s.remote.Phones()})
+		send(w, map[string]any{"code": rows, "phones": s.remote.Phones()})
 	case "cancel":
 		s.remote.endPairing("")
 		w.WriteHeader(http.StatusNoContent)

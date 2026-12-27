@@ -27,9 +27,11 @@ Add `--with-youtube-tv` to get VacuumTube, an unofficial app with YouTube's real
 
 The laptop signs in without a password, so anyone who can reach it can use your streaming accounts. Use `--no-autologin` if that matters.
 
-**Back to the normal desktop:** press Ctrl+Alt+Backspace, then pick Xfce or GNOME at the sign-in screen. To remove Media Box, run `sudo mediabox-setup --uninstall`.
+**Back to the normal desktop:** open the clock menu and choose **Exit to Desktop**. Log out of the desktop to return to Media Box. To remove Media Box, run `sudo mediabox-setup --uninstall`.
 
-**Update to a new version:** run this, then restart. It keeps your set-up, apps and sign-ins.
+**Update to a new version:** when there is one, **Update** appears at the top of the clock menu. Choose it and Media Box updates itself, then starts again. Your set-up, apps and sign-ins are kept.
+
+Version 0.1.13 and older don't have this yet. Run this once, then restart:
 
     sudo mediabox-setup --update
 
@@ -65,7 +67,7 @@ It opens at every sign-in; add `-NoAutostart` to stop that. Windows may warn tha
 |---|---|
 | Arrows, Enter | Move and open |
 | F9, Ctrl+Alt+H, or Home on a remote | Close the app and go home (in the Linux desktop app, close the window, or add your own key) |
-| Up from the top row | Reach the clock menu: appearance, sleep, restart, shut down |
+| Up from the top row | Reach the clock menu: appearance, apps, settings, sleep, restart, shut down |
 | Volume keys | Change the volume |
 | Ctrl+Alt+S (Linux) | Choose the sound output |
 
@@ -74,6 +76,8 @@ A gamepad works on the home screen. The streaming sites are made for a mouse, so
 ## iPhone remote
 
 The app in the `ios` folder turns an iPhone into the remote: arrows, a trackpad, a keyboard for searching and signing in, your apps, volume and power. It isn't in the App Store, so you put it on your phone from a Mac with Xcode. The [build guide](BUILDING.md#7-use-your-iphone-as-the-remote) shows how.
+
+**Send a page to the TV:** in Safari or another app, tap Share and choose **Media Box**. The page opens on the TV. If you have its service on the home screen, it opens there with your sign-in.
 
 To pair, open the clock menu on the TV, choose **Phone Remote**, and point the iPhone's Camera at the code.
 
@@ -91,14 +95,29 @@ Media Box starts in the dark theme. Every app has its own poster and logo, which
 
 ![Big Type, The Shelf, The Tuner and Colour Wall](themes.png)
 
+## Settings
+
+Open the clock menu and choose **Settings**:
+
+- **Wi-Fi**: join a network, with an on-screen keyboard for the password
+- **Sound**: the volume, and which output plays
+- **Picture**: the screen size. A new size goes back by itself unless you keep it
+- **Screensaver**: drawn landscapes or your own pictures with the clock. It starts after 5 minutes on the home screen, never during an app. Your own go in the Pictures folder
+- **Software Update**: check for a new version
+- **Terminal**: a full-screen command line
+
+Wi-Fi, Sound, Picture and Terminal are only in the full-screen TV version on Linux.
+
 ## Add, remove or reorder apps
 
-Edit `apps.json`, then restart Media Box:
+Open the clock menu and choose **Arrange Apps**. Pick an app to move, rename or hide it, or choose **Add a Website**. Nothing needs a restart.
+
+For colours, pictures and installed programs, edit `apps.json`, then restart Media Box:
 
 - Linux: `~/.config/mediabox/apps.json`
 - Windows: `%APPDATA%\mediabox\apps.json`
 
-Apps show in the order you list them, six to a row. A new one needs only this:
+Apps show in the order you list them, six to a row, until you move them on screen. A new one needs only this:
 
     { "id": "plex", "name": "Plex", "url": "https://app.plex.tv" }
 

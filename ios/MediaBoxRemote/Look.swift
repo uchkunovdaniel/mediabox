@@ -42,7 +42,7 @@ struct Look {
         Double(hex >> 16) * 0.299 + Double(hex >> 8 & 255) * 0.587 + Double(hex & 255) * 0.114
     }
 
-    static func hasLogo(_ app: Reply.App) -> Bool { known[app.id] != nil && app.id != "web" }
+    static func hasLogo(_ app: Reply.App) -> Bool { known[app.id] != nil && app.id != "web" && (app.label ?? "").isEmpty }
 }
 
 extension Color {

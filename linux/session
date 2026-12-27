@@ -1,19 +1,46 @@
 #!/bin/bash
 # The Media Box login session: a bare window manager and nothing else.
-export MEDIABOX_KIOSK=1
+# Exit to Desktop starts the normal desktop from here, so nobody has to sign in
+# again. Logging out of that desktop comes back to Media Box.
 lib=/usr/local/lib/mediabox
+MEDIABOX_NEXT=$(mktemp -u "${XDG_RUNTIME_DIR:-/tmp}/mediabox-next.XXXXXX") # Media Box writes the desktop to start here
 
-xsetroot -solid '#0c1020'
-xset s 1800 1800 +dpms dpms 1800 1800 1800 # screen off after 30 idle minutes; video playback holds it on
-"$lib/tv-setup" &
-unclutter -idle 2 &
+box() {
+  export MEDIABOX_KIOSK=1 MEDIABOX_NEXT
+  xsetroot -solid '#0c1020'
+  xset s 1800 1800 +dpms dpms 1800 1800 1800 # screen off after 30 idle minutes; video playback holds it on
+  "$lib/tv-setup" &
+  unclutter -idle 2 &
+  local pointer=$!
+  (
+    sleep 1
+    until [ -e "$MEDIABOX_NEXT" ]; do
+      mediabox
+      [ -e "$MEDIABOX_NEXT" ] || sleep 2 # restart if it ever closes
+    done
+    openbox --exit
+  ) &
+  openbox --config-file "$lib/rc.xml"
+  kill "$pointer" 2>/dev/null
+}
 
-(
-  sleep 1
-  while true; do
-    mediabox
-    sleep 2 # restart if it ever closes
-  done
-) &
+desktop() ( # in a subshell, so its settings don't reach Media Box
+  { read -r id; read -r names; read -r run; } <"$MEDIABOX_NEXT"
+  rm -f "$MEDIABOX_NEXT"
+  unset MEDIABOX_KIOSK MEDIABOX_NEXT
+  export DESKTOP_SESSION=$id XDG_SESSION_DESKTOP=$id XDG_CURRENT_DESKTOP=${names//;/:}
+  [ -n "$names" ] || export XDG_CURRENT_DESKTOP=${id^^}
+  if command -v dbus-update-activation-environment >/dev/null; then
+    dbus-update-activation-environment --systemd DESKTOP_SESSION XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP 2>/dev/null
+  fi
+  sh -c "$run"
+)
 
-exec openbox --config-file "$lib/rc.xml"
+while true; do
+  box
+  [ -e "$MEDIABOX_NEXT" ] || exit 0 # Ctrl+Alt+Backspace: on to the sign-in screen
+  wait
+  began=$SECONDS
+  desktop
+  [ $((SECONDS - began)) -ge 5 ] || exit 1 # it didn't start: the sign-in screen can still reach it
+done

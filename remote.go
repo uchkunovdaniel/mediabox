@@ -338,17 +338,18 @@ func (r *Remote) serve(raw net.Conn, cert tls.Certificate) {
 		ID         string `json:"id"`
 		Name       string `json:"name"`
 		Background string `json:"background,omitempty"`
+		Label      string `json:"label,omitempty"`
 	}
 	paint(cfg.Apps)
 	apps := []app{}
 	for _, a := range cfg.Apps {
-		apps = append(apps, app{a.ID, a.Name, a.Background})
+		apps = append(apps, app{a.ID, a.Name, a.Background, a.Label})
 	}
 	host, _ := os.Hostname()
 	state, done := r.srv.subscribe()
 	defer done()
 	if send(map[string]any{"t": "welcome", "key": newKey, "name": strings.TrimSuffix(host, ".local"), "hosts": localHosts(),
-		"apps": apps, "pointer": r.dev != nil, "sleep": canSleep()}) != nil {
+		"apps": apps, "pointer": r.dev != nil, "sleep": canSleep(), "links": true}) != nil {
 		return
 	}
 	r.mu.Lock()
@@ -390,6 +391,8 @@ func (r *Remote) serve(raw net.Conn, cert tls.Certificate) {
 		if err := r.do(m); err != nil {
 			log.Print("phone remote: ", err)
 			_ = send(map[string]any{"t": "error", "s": err.Error()})
+		} else if m.T == "link" {
+			_ = send(map[string]any{"t": "opened"})
 		}
 	}
 }
@@ -411,6 +414,8 @@ func (r *Remote) do(m phoneMsg) error {
 	switch m.T {
 	case "open":
 		return s.openApp(m.ID)
+	case "link":
+		return s.openLink(m.S)
 	case "home":
 		s.runner.Close()
 		return nil

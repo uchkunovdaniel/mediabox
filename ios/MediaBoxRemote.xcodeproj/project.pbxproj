@@ -9,13 +9,19 @@
 /* Begin PBXBuildFile section */
 		1092B57CAB8A9332FA1AC6D2 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1881506E932FFCA9782F0FD3 /* App.swift */; };
 		1B4EE9C1A272084CB57BE5A1 /* PairView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3EF33EE627C78368EADE36D /* PairView.swift */; };
+		33FB8065E3F182596E9C321E /* Box.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC50C0A3D33284C5AC9650FB /* Box.swift */; };
 		36515C671105B575083EF75D /* Pad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF9CFBDA4FC1D2130DEAE97 /* Pad.swift */; };
 		426F9B141CE155FD18F59E44 /* RemoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 334FED0FDD08A7D1AD279BAB /* RemoteView.swift */; };
 		4A7226044122C61EC5CA20C4 /* Box.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC50C0A3D33284C5AC9650FB /* Box.swift */; };
+		6A0B02D6DD92F184EFCC4A09 /* Share.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6B8EE52DC5638AF515962AD3 /* Share.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8213B6787E8775FD94803B75 /* Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71142A8ACAD18B43C2B8457E /* Tests.swift */; };
+		9DC6390E47A7CFBB66272512 /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38B2D70B1CF5A595DBD65DB /* Remote.swift */; };
 		A1DA99780ACBB13FC4B55FFE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8CEA6DD1940739B29C5B2FE0 /* Assets.xcassets */; };
 		BA6C6CD513E886EDC14618DF /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D13A0F0945D68231B96FDA /* Look.swift */; };
+		C84E3C7BA005F5C9A3F170B9 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9740799CA932252950CD762 /* ShareViewController.swift */; };
 		DCF69C96DE122CBEBBE8233E /* Remote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38B2D70B1CF5A595DBD65DB /* Remote.swift */; };
+		F35700F8BEF2BEE57C69511A /* SharedLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1AB4F8C287C3ED1CB8AA66B /* SharedLink.swift */; };
+		FCE127FC2F5653F0C972D674 /* SharedLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1AB4F8C287C3ED1CB8AA66B /* SharedLink.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,28 +32,65 @@
 			remoteGlobalIDString = 955518356FF4109964B782BB;
 			remoteInfo = MediaBoxRemote;
 		};
+		B24153A3AD45E3D5CC51EC99 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3457057AE487AD8A1F44BC64 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0D2C2A0FAE7264302D64070;
+			remoteInfo = Share;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		6D55D721B40DF1FC371D114E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6A0B02D6DD92F184EFCC4A09 /* Share.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		1881506E932FFCA9782F0FD3 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		2BF9CFBDA4FC1D2130DEAE97 /* Pad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pad.swift; sourceTree = "<group>"; };
 		334FED0FDD08A7D1AD279BAB /* RemoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteView.swift; sourceTree = "<group>"; };
+		6B8EE52DC5638AF515962AD3 /* Share.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = Share.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		71142A8ACAD18B43C2B8457E /* Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests.swift; sourceTree = "<group>"; };
+		721EBCF0950220938532EBD0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		8CEA6DD1940739B29C5B2FE0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A38B2D70B1CF5A595DBD65DB /* Remote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote.swift; sourceTree = "<group>"; };
+		AA6C1AB3651BBC7A45CE8C41 /* MediaBoxRemote.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MediaBoxRemote.entitlements; sourceTree = "<group>"; };
 		BC50C0A3D33284C5AC9650FB /* Box.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Box.swift; sourceTree = "<group>"; };
+		C1AB4F8C287C3ED1CB8AA66B /* SharedLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedLink.swift; sourceTree = "<group>"; };
 		D6D13A0F0945D68231B96FDA /* Look.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Look.swift; sourceTree = "<group>"; };
 		DBB8788C5868E27B4D664431 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E252F8F3B5E018060382CBCF /* Tests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3EF33EE627C78368EADE36D /* PairView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairView.swift; sourceTree = "<group>"; };
 		E492E4900958EE9AD969C7A1 /* MediaBoxRemote.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MediaBoxRemote.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9740799CA932252950CD762 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		0569DB695BF36A7DD1116B55 /* Share */ = {
+			isa = PBXGroup;
+			children = (
+				721EBCF0950220938532EBD0 /* Info.plist */,
+				C1AB4F8C287C3ED1CB8AA66B /* SharedLink.swift */,
+				E9740799CA932252950CD762 /* ShareViewController.swift */,
+			);
+			path = Share;
+			sourceTree = "<group>";
+		};
 		58F7A4064D02A5000A1949C9 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				E492E4900958EE9AD969C7A1 /* MediaBoxRemote.app */,
+				6B8EE52DC5638AF515962AD3 /* Share.appex */,
 				E252F8F3B5E018060382CBCF /* Tests.xctest */,
 			);
 			name = Products;
@@ -65,6 +108,7 @@
 			isa = PBXGroup;
 			children = (
 				CFC84F1009B13D47B91ED149 /* MediaBoxRemote */,
+				0569DB695BF36A7DD1116B55 /* Share */,
 				9A73E577FBC5B9CEE61B2A49 /* Tests */,
 				58F7A4064D02A5000A1949C9 /* Products */,
 			);
@@ -78,6 +122,7 @@
 				BC50C0A3D33284C5AC9650FB /* Box.swift */,
 				DBB8788C5868E27B4D664431 /* Info.plist */,
 				D6D13A0F0945D68231B96FDA /* Look.swift */,
+				AA6C1AB3651BBC7A45CE8C41 /* MediaBoxRemote.entitlements */,
 				2BF9CFBDA4FC1D2130DEAE97 /* Pad.swift */,
 				E3EF33EE627C78368EADE36D /* PairView.swift */,
 				A38B2D70B1CF5A595DBD65DB /* Remote.swift */,
@@ -113,10 +158,12 @@
 			buildPhases = (
 				1C8040E0CD00E6A5A02F527C /* Sources */,
 				F4DB519EA5C9612B67B0B763 /* Resources */,
+				6D55D721B40DF1FC371D114E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				11B32331D3E4BC0EF749F4FF /* PBXTargetDependency */,
 			);
 			name = MediaBoxRemote;
 			packageProductDependencies = (
@@ -124,6 +171,23 @@
 			productName = MediaBoxRemote;
 			productReference = E492E4900958EE9AD969C7A1 /* MediaBoxRemote.app */;
 			productType = "com.apple.product-type.application";
+		};
+		F0D2C2A0FAE7264302D64070 /* Share */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD4884B81F06DCF9F2A83AA4 /* Build configuration list for PBXNativeTarget "Share" */;
+			buildPhases = (
+				FF98F30726ABFFD768F21A87 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Share;
+			packageProductDependencies = (
+			);
+			productName = Share;
+			productReference = 6B8EE52DC5638AF515962AD3 /* Share.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -135,6 +199,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					955518356FF4109964B782BB = {
+						ProvisioningStyle = Automatic;
+					};
+					F0D2C2A0FAE7264302D64070 = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -154,6 +221,7 @@
 			projectRoot = "";
 			targets = (
 				955518356FF4109964B782BB /* MediaBoxRemote */,
+				F0D2C2A0FAE7264302D64070 /* Share */,
 				389B140CBA925C55E60FDED5 /* Tests */,
 			);
 		};
@@ -189,13 +257,30 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FCE127FC2F5653F0C972D674 /* SharedLink.swift in Sources */,
 				8213B6787E8775FD94803B75 /* Tests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF98F30726ABFFD768F21A87 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33FB8065E3F182596E9C321E /* Box.swift in Sources */,
+				9DC6390E47A7CFBB66272512 /* Remote.swift in Sources */,
+				C84E3C7BA005F5C9A3F170B9 /* ShareViewController.swift in Sources */,
+				F35700F8BEF2BEE57C69511A /* SharedLink.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		11B32331D3E4BC0EF749F4FF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0D2C2A0FAE7264302D64070 /* Share */;
+			targetProxy = B24153A3AD45E3D5CC51EC99 /* PBXContainerItemProxy */;
+		};
 		E84C3522F02BAD052557594F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 955518356FF4109964B782BB /* MediaBoxRemote */;
@@ -221,10 +306,28 @@
 			};
 			name = Debug;
 		};
+		15F1EF1EA321E3FFCF9EF75F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = MediaBoxRemote/MediaBoxRemote.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Share/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.uchkunovdaniel.mediabox.remote.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		2BEFDF57226F278827CB3CE2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MediaBoxRemote/MediaBoxRemote.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = MediaBoxRemote/Info.plist;
@@ -252,6 +355,23 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MediaBoxRemote.app/MediaBoxRemote";
+			};
+			name = Release;
+		};
+		A7597841106F6530A8F61745 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = MediaBoxRemote/MediaBoxRemote.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Share/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.uchkunovdaniel.mediabox.remote.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -302,7 +422,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.1.7;
+				MARKETING_VERSION = 0.1.14;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -320,6 +440,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MediaBoxRemote/MediaBoxRemote.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = MediaBoxRemote/Info.plist;
@@ -386,7 +507,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.1.7;
+				MARKETING_VERSION = 0.1.14;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -418,6 +539,15 @@
 			buildConfigurations = (
 				F7850D1E0A092ABC47FF9D24 /* Debug */,
 				C2C0DB1C39035952E8CC9246 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CD4884B81F06DCF9F2A83AA4 /* Build configuration list for PBXNativeTarget "Share" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				15F1EF1EA321E3FFCF9EF75F /* Debug */,
+				A7597841106F6530A8F61745 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

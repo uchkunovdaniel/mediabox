@@ -62,8 +62,8 @@ step "Installing the basics"
 export DEBIAN_FRONTEND=noninteractive
 tv=()
 [ "$desktop" = 1 ] || tv=(xserver-xorg xinit x11-xserver-utils openbox lightdm lightdm-gtk-greeter unclutter
-  pulseaudio-utils pavucontrol polkitd dbus-user-session)
-need fonts-inter fonts-noto-core curl ca-certificates xdotool "${tv[@]}"
+  pulseaudio-utils pavucontrol dbus-user-session xterm)
+need fonts-inter fonts-noto-core curl ca-certificates xdotool polkitd "${tv[@]}"
 # Keep the clock right from now on, unless something already does.
 if [ "$(timedatectl show -p CanNTP --value 2>/dev/null)" = no ]; then
   need systemd-timesyncd && timedatectl set-ntp true || true
@@ -102,6 +102,24 @@ if udevadm control --reload 2>/dev/null; then udevadm trigger --action=change /s
 
 step "Installing Media Box"
 install -m 755 mediabox mediabox-setup /usr/local/bin/
+# Software Update in the menu may start this one job, and nothing else, without a password.
+install -d /etc/systemd/system /etc/polkit-1/rules.d
+cat >/etc/systemd/system/mediabox-update.service <<EOF
+[Unit]
+Description=Update Media Box
+[Service]
+Type=oneshot
+Environment=SUDO_USER=$user HOME=/root
+ExecStart=/usr/local/bin/mediabox-setup --update
+StandardOutput=truncate:/run/mediabox-update.log
+StandardError=inherit
+EOF
+allow='action.id == "org.freedesktop.systemd1.manage-units" && action.lookup("unit") == "mediabox-update.service" && action.lookup("verb") == "start"'
+# The TV version also needs to save Wi-Fi networks for the whole laptop, so they work at start-up.
+[ "$desktop" = 1 ] || allow="($allow) || action.id == \"org.freedesktop.NetworkManager.settings.modify.system\""
+printf 'polkit.addRule(function(action, subject) {\n  if (subject.user == "%s" && (%s)) return polkit.Result.YES;\n});\n' \
+  "$user" "$allow" >/etc/polkit-1/rules.d/60-mediabox.rules
+systemctl daemon-reload 2>/dev/null || true
 menu=/usr/share/applications/mediabox.desktop icons=/usr/share/icons/hicolor
 if [ "$desktop" = 1 ]; then
   # Undo the TV set-up if this laptop had it.

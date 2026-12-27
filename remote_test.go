@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"os/exec"
 	"strings"
 	"sync"
 	"testing"
@@ -146,6 +147,30 @@ func TestRemote(t *testing.T) {
 	s.runner.id = ""
 	s.runner.mu.Unlock()
 
+	// A page sent to the TV.
+	if browser, err := exec.LookPath("true"); err == nil {
+		s.runner.browser = browser
+		for _, bad := range []string{"file:///etc/passwd", "x", "https://a.b/ --flag"} {
+			p.send(`{"t":"link","s":%q}`, bad)
+			if m := p.read(); m["t"] != "error" {
+				t.Error(bad, m)
+			}
+		}
+		for len(home.news) > 0 {
+			<-home.news
+		}
+		p.send(`{"t":"link","s":"https://www.netflix.com/title/1"}`)
+		for m := p.read(); m["t"] != "opened"; m = p.read() {
+			if m == nil || m["t"] == "error" {
+				t.Fatal("link: ", m)
+			}
+		}
+		if n := <-home.news; n != [2]string{"link", "Netflix"} {
+			t.Error(n)
+		}
+		s.runner.Close()
+	}
+
 	if _, m := dialPhone(t, s, lasting); m["t"] != "welcome" || m["key"] != "" {
 		t.Errorf("coming back: %v", m)
 	}
@@ -156,7 +181,11 @@ func TestRemote(t *testing.T) {
 	if err := s.remote.Forget(); err != nil || s.remote.ln != nil {
 		t.Error("forget must close the port", err)
 	}
-	if m := p.read(); m["t"] != "refused" {
+	m = p.read()
+	for m["t"] == "state" { // from the page above
+		m = p.read()
+	}
+	if m["t"] != "refused" {
 		t.Error("a forgotten phone must be told", m)
 	}
 	if m := p.read(); m != nil {
