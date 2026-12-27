@@ -1,0 +1,58 @@
+#!/bin/bash
+# Downloads the newest Media Box and installs, updates or removes it.
+#   sudo bash mediabox-setup [options]   install; takes the same options as install.sh
+#   sudo mediabox-setup --update         get the newest version and keep your set-up
+#   sudo mediabox-setup --uninstall      remove Media Box
+set -euo pipefail
+site=https://github.com/uchkunovdaniel/mediabox/releases
+die() { echo "Stopped: $*" >&2; exit 1; }
+
+action=install options=()
+for a in "$@"; do
+  case $a in
+    --update) action=update ;;
+    --uninstall) action=uninstall ;;
+    -h | --help) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    *) options+=("$a") ;;
+  esac
+done
+[ "$(id -u)" = 0 ] || die "run it with sudo"
+
+if ! command -v curl >/dev/null; then
+  apt-get update -q && apt-get install -y -q curl ca-certificates
+fi
+
+if [ "$action" != install ]; then
+  [ -x /usr/local/bin/mediabox ] || die "Media Box is not installed. Leave out --$action to install it"
+fi
+newest=$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "$site/latest") ||
+  die "can't reach GitHub. Check the internet connection, and that this clock is right: $(date '+%-d %B %Y, %H:%M')"
+newest=${newest##*/v}
+[[ $newest =~ ^[0-9]+(\.[0-9]+)+$ ]] || die "GitHub gave an unexpected answer. Try again later"
+
+if [ "$action" = update ]; then
+  now=$(/usr/local/bin/mediabox -version 2>/dev/null) || now="an older version" # before 0.1.9 it couldn't tell
+  if [ "$now" = "$newest" ] && [ ${#options[@]} = 0 ]; then
+    echo "Media Box $now is already the newest version."
+    exit 0
+  fi
+  echo "Updating Media Box from $now to $newest"
+  # Keep the set-up that is there.
+  if [ ! -e /usr/share/xsessions/mediabox.desktop ]; then
+    options+=(--desktop-app)
+  elif [ -e /etc/systemd/logind.conf.d/60-mediabox.conf ] && [ ! -e /etc/lightdm/lightdm.conf.d/90-mediabox.conf ]; then
+    options+=(--no-autologin)
+  fi
+  if [ -e /usr/local/bin/mediabox-youtube ]; then options+=(--with-youtube-tv); fi
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fL --retry 3 -o "$tmp/box.tar.gz" "$site/download/v$newest/MediaBox-linux.tar.gz" || die "the download failed. Nothing was changed"
+tar -xzf "$tmp/box.tar.gz" --no-same-owner -C "$tmp" || die "the download is damaged. Nothing was changed"
+
+if [ "$action" = uninstall ]; then
+  bash "$tmp/MediaBox/uninstall.sh"
+else
+  bash "$tmp/MediaBox/install.sh" ${options[@]+"${options[@]}"}
+fi

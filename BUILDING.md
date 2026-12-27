@@ -53,9 +53,12 @@ HBO Max and SkyShowtime don't list Linux as supported. If one you need won't pla
 
 ## 5. Install Media Box
 
-Copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder, and run:
+The quick way is to let the laptop download the latest release. Open a terminal and run:
 
-    sudo bash install.sh
+    wget https://github.com/uchkunovdaniel/mediabox/releases/latest/download/mediabox-setup
+    sudo bash mediabox-setup
+
+To use your own build instead, copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder, and run `sudo bash install.sh`. Both take the same options:
 
 | Option | What it does |
 |---|---|
@@ -70,6 +73,8 @@ On GNOME, it also changes the sign-in screen from GDM to LightDM, which Media Bo
 If it warns that a Wi-Fi password is saved only for your desktop, follow the steps it shows before you restart. Otherwise Media Box would start without internet.
 
 With `--desktop-app`, you can skip the restart: open Media Box from your app menu. Services open in their own window, and closing it brings you back. F1 and Home don't work in this mode. To switch later, run the installer again with or without the option, then restart.
+
+**To update later**, run `sudo mediabox-setup --update` and restart. It downloads only Media Box, about 4 MB, and keeps your set-up. Chrome and Debian update with `sudo apt update && sudo apt full-upgrade`. To remove Media Box, run `sudo mediabox-setup --uninstall`.
 
 ## 6. Connect the TV
 
@@ -128,6 +133,8 @@ Media Box is one small Go program with no outside libraries.
 | `main.go`, `server.go` | Start-up and the local server |
 | `browser.go` | Finding Chrome or Edge, opening and closing apps |
 | `config.go` | Reading and checking `apps.json` |
+| `linux/mediabox-setup` | Downloads a release, then installs, updates or removes it |
+| `VERSION` | The version number. Releases are tagged with it, with a `v` in front |
 | `remote.go`, `qr.go` | Pairing and talking to the iPhone app |
 | `input_linux.go`, `input_windows.go` | The virtual keyboard and mouse |
 | `ios/` | The iPhone remote. `project.yml` makes the Xcode project with XcodeGen |

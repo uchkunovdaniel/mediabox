@@ -4,7 +4,7 @@ A TV home screen for an old laptop. Runs on lightweight Linux or on Windows.
 
 ![The Media Box home screen in its dark theme](preview.png)
 
-**Building one from scratch? Follow [the step-by-step guide](BUILDING.md).** The `MediaBox` folder mentioned below is inside **[MediaBox.zip](https://github.com/uchkunovdaniel/mediabox/releases/latest/download/MediaBox.zip)**.
+**Building one from scratch? Follow [the step-by-step guide](BUILDING.md).** On Linux, one script downloads and installs everything. For Windows, get **[MediaBox.zip](https://github.com/uchkunovdaniel/mediabox/releases/latest/download/MediaBox.zip)**.
 
 Netflix, HBO Max, SkyShowtime and the rest open full screen as their own websites, because none of them makes a real Linux app. You stay signed in between uses.
 
@@ -18,25 +18,32 @@ You need a 64-bit laptop, a USB stick of 8 GB or more, and an internet connectio
 
 **3. Install Debian** with the icon on its desktop. This erases the laptop, so copy off anything you want to keep first.
 
-**4. Install Media Box.** Copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder, and run:
+**4. Install Media Box.** Open a terminal on the laptop and run:
 
-    sudo bash install.sh
+    wget https://github.com/uchkunovdaniel/mediabox/releases/latest/download/mediabox-setup
+    sudo bash mediabox-setup
 
 Add `--with-youtube-tv` to get VacuumTube, an unofficial app with YouTube's real TV interface. Restart, and the laptop starts straight into Media Box.
 
 The laptop signs in without a password, so anyone who can reach it can use your streaming accounts. Use `--no-autologin` if that matters.
 
-**Back to the normal desktop:** press Ctrl+Alt+Backspace, then pick Xfce or GNOME at the sign-in screen. To remove Media Box, run `sudo bash uninstall.sh`.
+**Back to the normal desktop:** press Ctrl+Alt+Backspace, then pick Xfce or GNOME at the sign-in screen. To remove Media Box, run `sudo mediabox-setup --uninstall`.
+
+**Update to a new version:** run this, then restart. It keeps your set-up, apps and sign-ins.
+
+    sudo mediabox-setup --update
+
+If that command isn't found, you have version 0.1.8 or older. Download the script as in step 4, then run `sudo bash mediabox-setup --update` once.
 
 ### Install it as a normal app instead
 
 If you also use the laptop as a normal computer, run this instead:
 
-    sudo bash install.sh --desktop-app
+    sudo bash mediabox-setup --desktop-app
 
 Media Box appears in your app menu with its own icon and opens in a window. The laptop starts as usual, and your sign-in screen and lid settings stay as they are. Services open in their own window: close it to come back. F1 and Home don't work in this mode.
 
-To switch either way later, run the installer again with or without `--desktop-app`, then restart. Your apps and sign-ins are kept.
+To switch either way later, run `sudo mediabox-setup` with or without `--desktop-app`, then restart. Your apps and sign-ins are kept.
 
 ## Windows 10 or 11
 

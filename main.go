@@ -38,11 +38,16 @@ func main() {
 	windowed := flag.Bool("windowed", false, "run in windows on a normal desktop, instead of full screen")
 	noBrowser := flag.Bool("no-browser", false, "only run the server (for development)")
 	config := flag.String("config", "", "settings folder (default: your user settings folder)")
+	version := flag.Bool("version", false, "print the version and stop")
 	flag.Usage = func() {
 		fmt.Fprintln(flag.CommandLine.Output(), "usage: mediabox [flags]        start the home screen\n       mediabox [flags] home   close the open app and go home")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
+	if *version {
+		fmt.Print(versionFile)
+		return
+	}
 	host := fmt.Sprintf("127.0.0.1:%d", *port)
 
 	if flag.Arg(0) == "home" {

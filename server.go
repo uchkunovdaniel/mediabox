@@ -13,6 +13,9 @@ import (
 	"sync"
 )
 
+//go:embed VERSION
+var versionFile string
+
 //go:embed ui
 var uiFiles embed.FS
 

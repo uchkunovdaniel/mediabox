@@ -218,12 +218,29 @@ private struct Trouble: View {
                 Button("Start Over") { remote.unpair() }
             }
         case .offline:
-            message("Can’t find \(remote.box?.name ?? "Media Box")", "Check that it’s on and that this iPhone is on the same Wi-Fi. If you turned off Local Network for this app, turn it on in Settings.") {
-                Button("Open Settings") { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
+            switch remote.obstacle {
+            case .closed:
+                message("Show the code again", "\(name) is there, but it isn’t listening for this iPhone. On the TV, open Phone Remote and scan the code. Keep it on screen until you’re paired.") {
+                    Button("Start Over") { remote.unpair() }
+                }
+            case .blocked:
+                message("Allow Local Network", "This app needs it to reach your TV. Turn on Local Network in Settings, then come back.") {
+                    settings
+                }
+            case .silent:
+                message("Can’t find \(name)", "Nothing answers at \(remote.box?.hosts.first ?? "its address"). Check that it’s on, and that this iPhone is on the same Wi-Fi and not a guest network.") {
+                    settings
+                }
             }
         default:
             ProgressView().controlSize(.large).tint(.primary)
         }
+    }
+
+    private var name: String { remote.box?.name ?? "Media Box" }
+
+    private var settings: some View {
+        Button("Open Settings") { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
     }
 
     private func message(_ title: String, _ text: String, @ViewBuilder action: () -> some View) -> some View {

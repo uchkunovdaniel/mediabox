@@ -20,6 +20,17 @@ final class Remote {
     private(set) var running: String?
     private(set) var hasPointer = true
     private(set) var problem: String?
+    /// Why the box can't be reached, as far as this phone can tell.
+    private(set) var obstacle = Obstacle.silent
+
+    enum Obstacle {
+        /// Nothing answers at the box's addresses.
+        case silent
+        /// The computer answers, but Media Box isn't listening for phones.
+        case closed
+        /// iOS doesn't let this app use the local network.
+        case blocked
+    }
 
     @ObservationIgnored private var link: NWConnection?
     @ObservationIgnored private var lines = LineBuffer()
@@ -41,6 +52,7 @@ final class Remote {
 
     func pair(with new: Box) {
         disconnect()
+        obstacle = .silent
         box = new // kept in the Keychain once the box has accepted it
         apps = []
         running = nil
@@ -100,7 +112,9 @@ final class Remote {
         connection.start(queue: .main)
         retry = Task {
             try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled, link === connection, status != .connected { failed(connection) }
+            guard !Task.isCancelled, link === connection, status != .connected else { return }
+            if hostIndex % box.hosts.count == 0 { obstacle = .silent }
+            failed(connection)
         }
     }
 
@@ -126,7 +140,14 @@ final class Remote {
             heard = .now
             send(Command(t: "hello", key: box?.key, name: UIDevice.current.name))
             receive(on: connection)
-        case .failed, .waiting:
+        case .failed(let error), .waiting(let error):
+            if case .posix(.ECONNREFUSED) = error {
+                obstacle = .closed
+            } else if connection.currentPath?.unsatisfiedReason == .localNetworkDenied {
+                obstacle = .blocked
+            } else if hostIndex % (box?.hosts.count ?? 1) == 0 { // the first address is the one that matters
+                obstacle = .silent
+            }
             failed(connection)
         default:
             break

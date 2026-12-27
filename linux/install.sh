@@ -17,6 +17,17 @@ for a in "$@"; do
   esac
 done
 die() { echo "Stopped: $*" >&2; exit 1; }
+# need installs the packages that are missing, so an update has nothing to wait for.
+refreshed=
+refresh() { [ -n "$refreshed" ] || { apt-get update -q && refreshed=1; }; }
+need() {
+  local p missing=()
+  for p in "$@"; do
+    [ "$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null)" = installed ] || missing+=("$p")
+  done
+  [ ${#missing[@]} -gt 0 ] || return 0
+  refresh && apt-get install -y -q --no-install-recommends "${missing[@]}"
+}
 step() { printf '\n==> %s\n' "$*"; }
 
 [ "$(id -u)" = 0 ] || die "run it with sudo: sudo bash install.sh"
@@ -46,22 +57,22 @@ fi
 
 step "Installing the basics"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -q
 tv=()
 [ "$desktop" = 1 ] || tv=(xserver-xorg xinit x11-xserver-utils openbox lightdm lightdm-gtk-greeter unclutter
   pulseaudio-utils pavucontrol polkitd dbus-user-session)
-apt-get install -y -q --no-install-recommends fonts-inter fonts-noto-core curl ca-certificates xdotool "${tv[@]}"
+need fonts-inter fonts-noto-core curl ca-certificates xdotool "${tv[@]}"
 # Keep the clock right from now on, unless something already does.
 if [ "$(timedatectl show -p CanNTP --value 2>/dev/null)" = no ]; then
-  apt-get install -y -q --no-install-recommends systemd-timesyncd && timedatectl set-ntp true || true
+  need systemd-timesyncd && timedatectl set-ntp true || true
 fi
 # Keep the sound system that is there; only add one to a bare install.
 if [ "$desktop" = 0 ] && ! command -v pipewire >/dev/null && ! command -v pulseaudio >/dev/null; then
-  apt-get install -y -q --no-install-recommends pipewire pipewire-pulse pipewire-alsa wireplumber
+  need pipewire pipewire-pulse pipewire-alsa wireplumber
 fi
 
 if ! command -v google-chrome-stable >/dev/null; then
   step "Installing Google Chrome (needed for Netflix and other protected video)"
+  refresh
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   curl -fL --retry 3 -o "$tmp/chrome.deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
@@ -87,7 +98,7 @@ modprobe uinput 2>/dev/null || true
 if udevadm control --reload 2>/dev/null; then udevadm trigger --action=change /sys/class/misc/uinput 2>/dev/null || true; fi
 
 step "Installing Media Box"
-install -m 755 mediabox /usr/local/bin/mediabox
+install -m 755 mediabox mediabox-setup /usr/local/bin/
 menu=/usr/share/applications/mediabox.desktop icons=/usr/share/icons/hicolor
 if [ "$desktop" = 1 ]; then
   # Undo the TV set-up if this laptop had it.
@@ -106,7 +117,9 @@ fi
 if [ "$youtube" = 1 ]; then
   step "Installing VacuumTube"
   # An extra: if it fails, the rest is still set up.
-  if apt-get install -y -q flatpak &&
+  if command -v flatpak >/dev/null && flatpak info rocks.shy.VacuumTube >/dev/null 2>&1; then
+    install -m 755 mediabox-youtube /usr/local/bin/mediabox-youtube
+  elif refresh && apt-get install -y -q flatpak &&
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
     flatpak install -y --noninteractive flathub rocks.shy.VacuumTube; then
     install -m 755 mediabox-youtube /usr/local/bin/mediabox-youtube
@@ -156,7 +169,7 @@ wifi_private=$(private_wifi) || true
 step "Done"
 youtube_note
 if [ -n "$wifi_private" ]; then
-  command -v nm-connection-editor >/dev/null || apt-get install -y -q nm-connection-editor >/dev/null 2>&1 ||
+  command -v nm-connection-editor >/dev/null || { refresh && apt-get install -y -q nm-connection-editor; } >/dev/null 2>&1 ||
     apt-get install -y -q network-manager-gnome >/dev/null 2>&1 || true
   echo "IMPORTANT: these Wi-Fi passwords are saved only for your desktop, so Media Box would be offline:"
   printf '  %s\n' "$wifi_private"
