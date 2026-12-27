@@ -27,5 +27,16 @@ ok "$(chosen sound)" "" "nothing chosen yet"
 printf 'picture HDMI-1 1280x720\nsound card.x output:y\n' >"$XDG_CONFIG_HOME/mediabox/tv.conf"
 ok "$(chosen picture)" "HDMI-1 1280x720" "chosen picture"
 ok "$(chosen sound)" "card.x output:y" "chosen sound"
+ok "$(chosen laptop)" "" "laptop screen is off unless chosen"
+ok "$(preferred HDMI-1 <<<"$both")" "3840x2160" "a screen's own size"
+ok "$(unplugged <<<"${both/HDMI-1 connected/HDMI-1 disconnected}")" "HDMI-1" "TV was unplugged"
+ok "$(unplugged <<<"$both")" "" "nothing was unplugged"
+xrandr() { if [ "$1" = --query ]; then echo "$both"; else echo "$*"; fi; }
+tv='--output HDMI-1 --mode 1920x1080 --pos 0x0 --primary --output eDP-1'
+ok "$(screens "")" "$tv --off" "only the TV, unless chosen"
+ok "$(screens on)" "$tv --auto --scale-from 1920x1080 --pos 0x0" "both screens"
+ok "$(screens on HDMI-1 3840x2160)" "${tv/1920x1080/3840x2160} --auto --scale-from 3840x2160 --pos 0x0" "both screens at a size being tried"
+both=${both/HDMI-1 connected/HDMI-1 disconnected}
+ok "$(screens "")" "--output HDMI-1 --off --output eDP-1 --auto --scale 1x1 --pos 0x0 --primary" "TV unplugged: the laptop's screen comes on"
 rm -r "$XDG_CONFIG_HOME"
 exit ${bad:-0}

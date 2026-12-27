@@ -239,6 +239,21 @@ func TestPicture(t *testing.T) {
 	}
 }
 
+func TestLaptopScreen(t *testing.T) {
+	tv := "HDMI-1 connected primary 1920x1080+0+0 (normal)\n   1920x1080 60.00*+\n"
+	for q, want := range map[string]string{
+		tv: "", "eDP-1 connected primary 1366x768+0+0 (normal)\nHDMI-1 disconnected\n": "",
+		"eDP-1 connected (normal left)\n   1366x768 60.00 +\n" + tv: "off", "LVDS-1 connected 1920x1080+0+0 (normal)\n" + tv: "on",
+	} {
+		if got := laptopScreen(q); got != want {
+			t.Errorf("%q: %q, want %q", q, got, want)
+		}
+	}
+	if setLaptop(t.TempDir(), "x\npicture y") == nil {
+		t.Error("accepted a wrong choice")
+	}
+}
+
 func TestFindDesktop(t *testing.T) {
 	dir := t.TempDir()
 	put := func(name, body string) { _ = os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600) }

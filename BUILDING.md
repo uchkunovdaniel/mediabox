@@ -106,7 +106,8 @@ On Windows, allow Media Box through the firewall on private networks when Window
 |---|---|
 | "SSL peer certificate … was not OK" when installing | The laptop's clock is probably wrong. Set it, for example `sudo date -s "2026-12-31 18:30"`, then run the installer again |
 | No sound on the TV | In the clock menu, open **Settings > Sound** and choose the TV. If it isn't there, press Ctrl+Alt+S, open **Configuration**, and choose an HDMI output |
-| Picture only on the laptop | Restart with the TV on and the cable already plugged in |
+| Picture only on the laptop | Check that the TV is on and the right input is chosen, then unplug the cable and plug it in again |
+| Picture only on the TV | This is normal: it's lighter for an old laptop. To use both, open **Settings > Picture** and turn on **Laptop Screen** |
 | A video won't play | Update Chrome from the normal desktop. If it still fails, the service may block Linux |
 | "This system signs in with gdm3" | You have version 0.1.2 or older. Download the [latest one](https://github.com/uchkunovdaniel/mediabox/releases/latest), which handles GNOME |
 | No internet in Media Box | In the clock menu, open **Settings > Wi-Fi** and join your network |

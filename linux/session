@@ -9,7 +9,8 @@ box() {
   export MEDIABOX_KIOSK=1 MEDIABOX_NEXT
   xsetroot -solid '#0c1020'
   xset s 1800 1800 +dpms dpms 1800 1800 1800 # screen off after 30 idle minutes; video playback holds it on
-  "$lib/tv-setup" &
+  "$lib/tv-setup" watch &
+  local screens=$!
   unclutter -idle 2 &
   local pointer=$!
   (
@@ -21,7 +22,8 @@ box() {
     openbox --exit
   ) &
   openbox --config-file "$lib/rc.xml"
-  kill "$pointer" 2>/dev/null
+  kill "$pointer" "$screens" 2>/dev/null
+  wait "$screens" 2>/dev/null
 }
 
 desktop() ( # in a subshell, so its settings don't reach Media Box
@@ -33,6 +35,7 @@ desktop() ( # in a subshell, so its settings don't reach Media Box
   if command -v dbus-update-activation-environment >/dev/null; then
     dbus-update-activation-environment --systemd DESKTOP_SESSION XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP 2>/dev/null
   fi
+  "$lib/tv-setup" desktop # on the laptop's own screen too
   sh -c "$run"
 )
 

@@ -69,7 +69,7 @@
 [data-scene=tuner] .tick { position: absolute; left: 1338px; top: 490px; width: 4px; height: 0; transform-origin: 2px 0; }
 [data-scene=tuner] .tick::after { content: ""; position: absolute; left: 0; top: -272px; width: 4px; height: 20px; border-radius: 2px; background: #8b8e84; }
 [data-scene=tuner] .tick.on::after { background: #e8551a; }
-[data-scene=tuner] .now { position: absolute; left: 920px; width: 840px; top: 812px; text-align: center; white-space: nowrap; line-height: 1.2; font-size: 92px; font-weight: 700; letter-spacing: -.035em; }
+[data-scene=tuner] #scene .now { position: absolute; left: 920px; width: 840px; top: 812px; text-align: center; white-space: nowrap; line-height: 1.2; font-size: 92px; font-weight: 700; letter-spacing: -.035em; }
 [data-scene=tuner] #status { position: absolute; left: 1762px; top: 938px; width: 66px; height: 66px; padding: 0; display: grid; place-items: center; background: #4f7f2f; color: #fff; text-shadow: none; box-shadow: inset 0 -4px 6px #0003, inset 0 2px 1px #fff6; transition: transform .35s var(--out); }
 [data-scene=tuner] #status:is(:focus, [aria-expanded=true]) { transform: scale(1.2); box-shadow: 0 0 0 6px #dadcd6, 0 0 0 12px #e8551a; }
 [data-scene=tuner] #clock { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

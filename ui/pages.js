@@ -226,7 +226,13 @@ LOAD.pictures = async (at) => {
   try {
     const p = await getJSON('/api/picture');
     if (!showing('pictures')) return;
-    fillList('pictures', p.sizes.map((s) => row('p' + s, sizeName(s), () => s === p.size || tryPicture(s), { checked: s === p.size })), at || 'p' + p.size);
+    const rows = p.sizes.map((s) => row('p' + s, sizeName(s), () => s === p.size || tryPicture(s), { checked: s === p.size }));
+    if (p.laptop) rows.push(row('laptop', 'Laptop Screen', async () => {
+      note('pictures', '');
+      try { await post('/api/picture/laptop', { id: p.laptop === 'on' ? 'off' : 'on' }); } catch (e) { return note('pictures', sentence(e.message)); }
+      if (showing('pictures')) LOAD.pictures('laptop');
+    }, { now: p.laptop === 'on' ? 'On' : 'Off' }));
+    fillList('pictures', rows, at || 'p' + p.size);
     note('pictures', 'Smaller sizes are easier on an old laptop. Most services send 1080p or less.');
   } catch (e) { note('pictures', sentence(e.message)); }
 };

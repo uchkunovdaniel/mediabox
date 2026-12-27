@@ -245,6 +245,7 @@ func (s *Server) tvRoutes(mux *http.ServeMux) {
 	get("picture", func(*http.Request) (any, error) { return picture() })
 	post("picture", func(m choice) error { return s.trial.try(m.ID) })
 	post("picture/keep", func(choice) error { return s.trial.keep(s.dir) })
+	post("picture/laptop", func(m choice) error { return setLaptop(s.dir, m.ID) })
 	post("picture/undo", func(choice) error { return s.trial.undo() })
 	post("terminal", func(choice) error { return s.runner.Open(terminalApp()) })
 }

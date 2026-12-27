@@ -101,7 +101,7 @@ Open the clock menu and choose **Settings**:
 
 - **Wi-Fi**: join a network, with an on-screen keyboard for the password
 - **Sound**: the volume, and which output plays
-- **Picture**: the screen size. A new size goes back by itself unless you keep it
+- **Picture**: the screen size. A new size goes back by itself unless you keep it. **Laptop Screen** shows the same picture on the laptop; it's off when a TV is connected unless you turn it on
 - **Screensaver**: drawn landscapes or your own pictures with the clock. It starts after 5 minutes on the home screen, never during an app. Your own go in the Pictures folder
 - **Software Update**: check for a new version
 - **Terminal**: a full-screen command line

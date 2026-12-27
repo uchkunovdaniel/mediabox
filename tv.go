@@ -376,10 +376,13 @@ type pictureState struct {
 	Screen string   `json:"screen"`
 	Size   string   `json:"size"`
 	Sizes  []string `json:"sizes"`
+	Laptop string   `json:"laptop,omitempty"` // "on" or "off" for the laptop's own screen beside a TV
 }
 
 var (
 	modeLine   = regexp.MustCompile(`^\s+(\d+)x(\d+)\s+(.*)$`)
+	laptopLine = regexp.MustCompile(`(?m)^(?:eDP|LVDS|DSI)\S* connected (?:primary )?(\d+x\d+\+)?`)
+	tvLine     = regexp.MustCompile(`(?m)^(\S+) connected`)
 	screenLine = regexp.MustCompile(`^(\S+) connected (primary )?(\d+x\d+\+)?`)
 )
 
@@ -439,11 +442,47 @@ func parsePicture(q string) pictureState {
 	return best
 }
 
+// laptopScreen says if the laptop's own screen is on, or "" when there's no TV beside it to choose for.
+func laptopScreen(q string) string {
+	m := laptopLine.FindStringSubmatch(q)
+	if m == nil || len(tvLine.FindAllString(q, -1)) < 2 {
+		return ""
+	}
+	if m[1] == "" {
+		return "off"
+	}
+	return "on"
+}
+
+// tvSetup is the script that lays out the screens.
+func tvSetup(args ...string) error {
+	dir := os.Getenv("MEDIABOX_LIB")
+	if dir == "" {
+		dir = "/usr/local/lib/mediabox"
+	}
+	_, err := tool(15*time.Second, "", filepath.Join(dir, "tv-setup"), args...)
+	return err
+}
+
+func setLaptop(dir, to string) error {
+	if to != "on" && to != "off" {
+		return errors.New("choose on or off")
+	}
+	if err := keepTV(dir, "laptop", to); err != nil {
+		return err
+	}
+	if tvSetup("screens") != nil {
+		return errors.New("the laptop screen couldn't be changed")
+	}
+	return nil
+}
+
 func abs(n int) int { return max(n, -n) }
 
 func picture() (pictureState, error) {
 	q, err := tool(5*time.Second, "", "xrandr", "--query")
 	p := parsePicture(q)
+	p.Laptop = laptopScreen(q)
 	if err != nil || p.Screen == "" {
 		return p, errors.New("the screen's sizes can't be read")
 	}
@@ -455,13 +494,19 @@ type trial struct {
 	mu    sync.Mutex
 	timer *time.Timer
 
-	screen, before, size string
+	screen, before, size, laptop string
 }
 
 const trialTime = 15 * time.Second
 
-func setPicture(screen, size string) error {
-	if _, err := tool(10*time.Second, "", "xrandr", "--output", screen, "--mode", size); err != nil {
+func setPicture(screen, size, laptop string) error {
+	var err error
+	if laptop == "on" { // it has to be fitted to the new size too
+		err = tvSetup("screens", screen, size)
+	} else {
+		_, err = tool(10*time.Second, "", "xrandr", "--output", screen, "--mode", size)
+	}
+	if err != nil {
 		return errors.New("the TV didn't accept that size")
 	}
 	return nil
@@ -480,10 +525,10 @@ func (t *trial) try(size string) error {
 	if !slices.Contains(p.Sizes, size) {
 		return errors.New("the TV doesn't offer that size")
 	}
-	if err := setPicture(p.Screen, size); err != nil {
+	if err := setPicture(p.Screen, size, p.Laptop); err != nil {
 		return err
 	}
-	t.screen, t.before, t.size = p.Screen, p.Size, size
+	t.screen, t.before, t.size, t.laptop = p.Screen, p.Size, size, p.Laptop
 	t.timer = time.AfterFunc(trialTime, func() { _ = t.undo() })
 	return nil
 }
@@ -506,7 +551,7 @@ func (t *trial) undo() error {
 	}
 	t.timer.Stop()
 	t.timer = nil
-	return setPicture(t.screen, t.before)
+	return setPicture(t.screen, t.before, t.laptop)
 }
 
 /* ---------- Remembering ---------- */
