@@ -135,7 +135,7 @@ func (s *Server) config(w http.ResponseWriter, _ *http.Request) {
 		reply(w, err)
 		return
 	}
-	out := map[string]any{"apps": c.Apps, "kiosk": os.Getenv("MEDIABOX_KIOSK") == "1",
+	out := map[string]any{"apps": c.Apps, "kiosk": os.Getenv("MEDIABOX_KIOSK") == "1", "canSleep": canSleep(),
 		"closeToReturn": s.runner.windowed && runtime.GOOS != "windows"} // no Home key on a normal Linux desktop
 	if err != nil {
 		out["warning"] = err.Error()

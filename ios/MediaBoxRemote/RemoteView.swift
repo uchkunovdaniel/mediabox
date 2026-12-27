@@ -57,7 +57,7 @@ private struct Header: View {
             Spacer()
             Menu {
                 Section {
-                    Button("Sleep", systemImage: "moon") { remote.power("sleep") }
+                    if remote.canSleep { Button("Sleep", systemImage: "moon") { remote.power("sleep") } }
                     Button("Restart", systemImage: "arrow.clockwise") { confirming = .restart }
                     Button("Shut Down", systemImage: "power") { confirming = .shutdown }
                 }

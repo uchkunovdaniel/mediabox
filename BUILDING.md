@@ -64,6 +64,7 @@ To use your own build instead, copy the `MediaBox` folder to the laptop, open a 
 |---|---|
 | `--with-youtube-tv` | Adds VacuumTube, an unofficial app with YouTube's TV interface |
 | `--desktop-app` | Installs Media Box as a normal app in your app menu. The laptop starts as usual |
+| `--stay-awake` | The laptop never sleeps, even with the lid closed. `--allow-sleep` undoes it |
 | `--no-autologin` | Asks for your password at start-up. Without this, anyone at the laptop can use your accounts |
 
 Without `--desktop-app`, it installs Chrome and a small window manager, and makes the laptop start straight into Media Box. Your normal desktop stays available.

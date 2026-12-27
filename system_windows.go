@@ -29,6 +29,8 @@ func forceQuit(cmd *exec.Cmd) {
 	_ = cmd.Process.Kill()
 }
 
+func canSleep() bool { return true }
+
 func power(action string) error {
 	switch action {
 	case "sleep":

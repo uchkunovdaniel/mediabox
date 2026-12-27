@@ -45,6 +45,12 @@ Media Box appears in your app menu with its own icon and opens in a window. The 
 
 To switch either way later, run `sudo mediabox-setup` with or without `--desktop-app`, then restart. Your apps and sign-ins are kept.
 
+### Keep the laptop awake
+
+    sudo mediabox-setup --update --stay-awake
+
+The laptop then never sleeps, also with the lid closed, and Sleep disappears from the menu. Updates keep this choice, and `--allow-sleep` undoes it. The screen still turns off when nothing is playing. Keep the laptop plugged in: on battery it runs until it's empty.
+
 ## Windows 10 or 11
 
 Copy the `MediaBox` folder to the laptop, open PowerShell in its `windows` folder, and run:

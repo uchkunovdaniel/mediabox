@@ -19,6 +19,7 @@ final class Remote {
     /// The open app's id, or nil on the home screen.
     private(set) var running: String?
     private(set) var hasPointer = true
+    private(set) var canSleep = true
     private(set) var problem: String?
     /// Why the box can't be reached, as far as this phone can tell.
     private(set) var obstacle = Obstacle.silent
@@ -193,6 +194,7 @@ final class Remote {
             BoxStore.save(box)
             apps = reply.apps ?? []
             hasPointer = reply.pointer ?? false
+            canSleep = reply.sleep ?? true
             status = .connected
             retry?.cancel()
             startPulse()

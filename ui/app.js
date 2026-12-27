@@ -437,6 +437,7 @@ addEventListener('focus', () => { if (document.activeElement === document.body) 
     tiles = c.apps.map(makeTile);
     grid.append(...tiles.map((t) => t.el));
     $('#exit').hidden = c.kiosk;
+    $('[data-power=sleep]').hidden = !c.canSleep;
     if (c.closeToReturn) $('#hint').textContent = 'Close the window to come back';
     if (c.warning) toast(c.warning);
     applyLook();

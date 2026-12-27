@@ -347,7 +347,7 @@ func (r *Remote) serve(raw net.Conn, cert tls.Certificate) {
 	state, done := r.srv.subscribe()
 	defer done()
 	if send(map[string]any{"t": "welcome", "key": newKey, "name": strings.TrimSuffix(host, ".local"), "hosts": localHosts(),
-		"apps": apps, "pointer": r.dev != nil}) != nil {
+		"apps": apps, "pointer": r.dev != nil, "sleep": canSleep()}) != nil {
 		return
 	}
 	r.mu.Lock()

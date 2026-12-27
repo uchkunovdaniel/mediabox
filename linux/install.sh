@@ -4,15 +4,18 @@
 #   sudo bash install.sh --no-autologin      install, but choose "Media Box" at sign-in
 #   sudo bash install.sh --desktop-app       install as a normal app; the laptop starts as usual
 #   sudo bash install.sh --with-youtube-tv   also install VacuumTube, YouTube's TV interface
+#   sudo bash install.sh --stay-awake        never sleep, even with the lid closed (--allow-sleep undoes it)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-autologin=1 youtube=0 desktop=0
+autologin=1 youtube=0 desktop=0 awake=
 for a in "$@"; do
   case $a in
     --no-autologin) autologin=0 ;;
     --desktop-app) desktop=1 ;;
     --with-youtube-tv) youtube=1 ;;
+    --stay-awake) awake=1 ;;
+    --allow-sleep) awake=0 ;;
     *) echo "Unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -132,6 +135,26 @@ youtube_note() {
   echo "VacuumTube could not be installed; the message above says why. Everything else is ready."
   echo "To try again, run the installer again with the same options."
 }
+
+# Without either option, an earlier choice stays.
+sleep_conf=/etc/systemd/sleep.conf.d/60-mediabox.conf lid_conf=/etc/systemd/logind.conf.d/61-mediabox-awake.conf
+xfce_lid() { # Xfce handles the lid itself unless told to leave it to the system
+  command -v xfconf-query >/dev/null || return 0
+  sudo -u "$user" env "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u "$user")/bus" \
+    xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/logind-handle-lid-switch "$@" 2>/dev/null || true
+}
+if [ "$awake" = 1 ]; then
+  step "Turning off sleep"
+  install -d /etc/systemd/sleep.conf.d /etc/systemd/logind.conf.d
+  printf '[Sleep]\nAllowSuspend=no\nAllowHibernation=no\nAllowSuspendThenHibernate=no\nAllowHybridSleep=no\n' >"$sleep_conf"
+  printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore\nIdleAction=ignore\n' >"$lid_conf"
+  xfce_lid -n -t bool -s true
+elif [ "$awake" = 0 ]; then
+  step "Allowing sleep again"
+  rm -f "$sleep_conf" "$lid_conf"
+  xfce_lid -r
+fi
+[ -z "$awake" ] || systemctl reload systemd-logind 2>/dev/null || true # otherwise it counts after a restart
 
 if [ "$desktop" = 1 ]; then
   step "Done"

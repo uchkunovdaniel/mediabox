@@ -77,6 +77,7 @@ struct Reply: Decodable {
     var hosts: [String]?
     var apps: [App]?
     var pointer: Bool?
+    var sleep: Bool?
 }
 
 /// Cuts a stream of bytes into lines.

@@ -15,6 +15,7 @@ rm -f /usr/share/xsessions/mediabox.desktop \
 rmdir /usr/local/lib/mediabox 2>/dev/null || true
 [ "${1:-}" != --tv-only ] || exit 0
 rm -f /usr/local/bin/mediabox /usr/local/bin/mediabox-youtube /usr/local/bin/mediabox-setup \
+  /etc/systemd/sleep.conf.d/60-mediabox.conf /etc/systemd/logind.conf.d/61-mediabox-awake.conf \
   /etc/udev/rules.d/70-mediabox.rules /etc/modules-load.d/mediabox.conf \
   /usr/share/applications/mediabox.desktop /usr/share/icons/hicolor/scalable/apps/mediabox.svg
 echo "Media Box is removed. Restart to finish."
