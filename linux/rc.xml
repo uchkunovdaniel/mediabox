@@ -19,6 +19,8 @@
   </mouse>
   <applications>
     <application class="*"><decor>no</decor><focus>yes</focus></application>
+    <!-- VacuumTube is asked to start full screen too, but does not always manage it by itself. -->
+    <application class="*acuum*" type="normal"><fullscreen>yes</fullscreen></application>
     <application class="Pavucontrol"><decor>yes</decor></application>
   </applications>
 </openbox_config>
