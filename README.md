@@ -28,6 +28,16 @@ The laptop signs in without a password, so anyone who can reach it can use your 
 
 **Back to the normal desktop:** press Ctrl+Alt+Backspace, then pick Xfce or GNOME at the sign-in screen. To remove Media Box, run `sudo bash uninstall.sh`.
 
+### Install it as a normal app instead
+
+If you also use the laptop as a normal computer, run this instead:
+
+    sudo bash install.sh --desktop-app
+
+Media Box appears in your app menu with its own icon and opens in a window. The laptop starts as usual, and your sign-in screen and lid settings stay as they are. Services open in their own window: close it to come back. F1 and Home don't work in this mode.
+
+To switch either way later, run the installer again with or without `--desktop-app`, then restart. Your apps and sign-ins are kept.
+
 ## Windows 10 or 11
 
 Copy the `MediaBox` folder to the laptop, open PowerShell in its `windows` folder, and run:
@@ -41,7 +51,7 @@ It opens at every sign-in; add `-NoAutostart` to stop that. Windows may warn tha
 | Press | To |
 |---|---|
 | Arrows, Enter | Move and open |
-| F1, Ctrl+Alt+H, or Home on a remote | Close the app and go home |
+| F1, Ctrl+Alt+H, or Home on a remote | Close the app and go home (in the Linux desktop app, close the window instead) |
 | Up from the top row | Reach the clock menu: appearance, sleep, restart, shut down |
 | Volume keys | Change the volume |
 | Ctrl+Alt+S (Linux) | Choose the sound output |

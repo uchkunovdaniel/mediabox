@@ -74,11 +74,14 @@ func TestConfig(t *testing.T) {
 
 func TestFlags(t *testing.T) {
 	a := App{URL: "https://x.tv"}
-	if f := appFlags("p", a, []string{"--extra"}); !slices.Contains(f, "--app=https://x.tv") || !slices.Contains(f, "--kiosk") || !slices.Contains(f, "--extra") {
+	if f := appFlags("p", a, []string{"--extra"}, false); !slices.Contains(f, "--app=https://x.tv") || !slices.Contains(f, "--kiosk") || !slices.Contains(f, "--extra") {
+		t.Error(f)
+	}
+	if f := appFlags("p", a, nil, true); slices.Contains(f, "--kiosk") || !slices.Contains(f, "--start-maximized") || !slices.Contains(f, "--app=https://x.tv") {
 		t.Error(f)
 	}
 	a.Tabs = true
-	if f := strings.Join(appFlags("p", a, nil), " "); strings.Contains(f, "--kiosk") || strings.Contains(f, "--app=") {
+	if f := strings.Join(appFlags("p", a, nil, false), " "); strings.Contains(f, "--kiosk") || strings.Contains(f, "--app=") {
 		t.Error(f)
 	}
 }

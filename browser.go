@@ -64,20 +64,26 @@ func homeFlags(profile, url string, windowed bool) []string {
 	return f
 }
 
-func appFlags(profile string, a App, extra []string) []string {
+// In a window, a streaming app keeps its close button: that is the way home on a normal desktop.
+func appFlags(profile string, a App, extra []string, windowed bool) []string {
 	f := append(baseFlags(profile), extra...)
 	if a.Tabs {
 		return append(f, "--start-maximized", a.URL)
 	}
-	return append(f, "--kiosk", "--autoplay-policy=no-user-gesture-required", "--app="+a.URL)
+	show := "--kiosk"
+	if windowed {
+		show = "--start-maximized"
+	}
+	return append(f, show, "--autoplay-policy=no-user-gesture-required", "--app="+a.URL)
 }
 
 // Runner keeps at most one streaming app open, which matters on old hardware.
 type Runner struct {
-	browser string
-	profile string
-	extra   []string
-	notify  func(id string)
+	browser  string
+	profile  string
+	extra    []string
+	notify   func(id string)
+	windowed bool
 
 	launch sync.Mutex // serialises Open and Close
 	mu     sync.Mutex
@@ -115,7 +121,7 @@ func (r *Runner) Open(a App) error {
 		if r.browser == "" {
 			return errors.New("Google Chrome is not installed")
 		}
-		cmd = exec.Command(r.browser, appFlags(r.profile, a, r.extra)...)
+		cmd = exec.Command(r.browser, appFlags(r.profile, a, r.extra, r.windowed)...)
 	}
 	ownGroup(cmd)
 	if err := cmd.Start(); err != nil {

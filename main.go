@@ -35,7 +35,7 @@ func callHome(host string) error {
 
 func main() {
 	port := flag.Int("port", 47800, "local port")
-	windowed := flag.Bool("windowed", false, "show the home screen in a window")
+	windowed := flag.Bool("windowed", false, "run in windows on a normal desktop, instead of full screen")
 	noBrowser := flag.Bool("no-browser", false, "only run the server (for development)")
 	config := flag.String("config", "", "settings folder (default: your user settings folder)")
 	flag.Usage = func() {
@@ -80,7 +80,7 @@ func main() {
 	if err != nil {
 		log.Print(err)
 	}
-	runner := &Runner{browser: browser, profile: filepath.Join(dir, "profile-apps"), extra: cfg.BrowserFlags}
+	runner := &Runner{browser: browser, profile: filepath.Join(dir, "profile-apps"), extra: cfg.BrowserFlags, windowed: *windowed}
 	quit := make(chan struct{})
 	var once sync.Once
 	srv := &Server{dir: dir, host: host, runner: runner, power: power,

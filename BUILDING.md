@@ -60,13 +60,16 @@ Copy the `MediaBox` folder to the laptop, open a terminal in its `linux` folder,
 | Option | What it does |
 |---|---|
 | `--with-youtube-tv` | Adds VacuumTube, an unofficial app with YouTube's TV interface |
+| `--desktop-app` | Installs Media Box as a normal app in your app menu. The laptop starts as usual |
 | `--no-autologin` | Asks for your password at start-up. Without this, anyone at the laptop can use your accounts |
 
-It installs Chrome and a small window manager, and makes the laptop start straight into Media Box. Your normal desktop stays available.
+Without `--desktop-app`, it installs Chrome and a small window manager, and makes the laptop start straight into Media Box. Your normal desktop stays available.
 
 On GNOME, it also changes the sign-in screen from GDM to LightDM, which Media Box uses to start by itself. `uninstall.sh` changes it back.
 
 If it warns that a Wi-Fi password is saved only for your desktop, follow the steps it shows before you restart. Otherwise Media Box would start without internet.
+
+With `--desktop-app`, you can skip the restart: open Media Box from your app menu. Services open in their own window, and closing it brings you back. F1 and Home don't work in this mode. To switch later, run the installer again with or without the option, then restart.
 
 ## 6. Connect the TV
 

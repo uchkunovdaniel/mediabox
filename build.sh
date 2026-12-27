@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 out=dist/MediaBox
 rm -rf "$out"; mkdir -p "$out"/{linux,windows}
-cp linux/* "$out/linux/"; cp windows/* "$out/windows/"
+cp linux/* "$out/linux/"; cp ui/icon.svg "$out/linux/mediabox.svg"; cp windows/* "$out/windows/"
 cp README.md BUILDING.md LICENSE preview.png themes.png "$out/"
 cp ui/fonts/LICENSES.txt "$out/FONT-LICENSES.txt"
 export CGO_ENABLED=0 GOARCH=amd64

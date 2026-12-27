@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Media Box
+Comment=Netflix, YouTube and your other streaming apps
+Exec=/usr/local/bin/mediabox --windowed
+Icon=mediabox
+Type=Application
+Categories=AudioVideo;Video;
