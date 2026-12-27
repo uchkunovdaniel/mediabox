@@ -75,7 +75,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 .mark.compass::before { content: ""; width: 2.9em; height: 2.9em; background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='27' fill='%231c8cf0'/%3E%3Ccircle cx='30' cy='30' r='22.5' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-dasharray='1 4.89'/%3E%3Cpath d='M44 16L33.4 33.4 26.6 26.6z' fill='%23ff4b3e'/%3E%3Cpath d='M16 44l10.6-17.4 6.8 6.8z' fill='%23fff'/%3E%3C/svg%3E"); }
 
 #panel {
-  position: fixed; z-index: 4; top: calc(128 * var(--u)); right: calc(80 * var(--u)); width: calc(400 * var(--u));
+  position: fixed; z-index: 4; top: calc(128 * var(--u)); right: calc(80 * var(--u)); width: calc(480 * var(--u));
   padding: calc(14 * var(--u)); border-radius: calc(40 * var(--u)); transform-origin: 85% 0;
   background: rgba(38,42,58,.9); box-shadow: 0 calc(40 * var(--u)) calc(100 * var(--u)) rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.12);
   opacity: 0; visibility: hidden;
@@ -83,8 +83,21 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round
 #panel button { display: flex; align-items: center; gap: calc(20 * var(--u)); width: 100%; height: calc(80 * var(--u)); padding: 0 calc(24 * var(--u)); border-radius: calc(26 * var(--u)); font-size: calc(30 * var(--u)); font-weight: 600; transition: background .15s, color .15s; }
 #panel button:focus { background: #fff; color: #111; }
 #panel hr { border: 0; height: 1px; margin: calc(10 * var(--u)) calc(24 * var(--u)); background: rgba(255,255,255,.14); }
-#lookname { margin-left: auto; font-weight: 500; opacity: .6; }
-#panel svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+#lookname { margin-left: auto; font-weight: 500; opacity: .6; white-space: nowrap; }
+#panel svg { flex: none; width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+#panel [hidden] { display: none; }
+#panel .go { width: calc(26 * var(--u)); height: calc(26 * var(--u)); margin-left: calc(-8 * var(--u)); opacity: .6; }
+#looks button { height: calc(66 * var(--u)); border-radius: calc(24 * var(--u)); }
+#looks .tick-mark { margin-left: auto; stroke-width: 2.6; visibility: hidden; }
+#looks [aria-checked=true] .tick-mark { visibility: visible; }
+.swatch { flex: none; width: calc(48 * var(--u)); height: calc(32 * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: 0 0 0 1px rgba(128,128,128,.55); }
+[data-look=dark] .swatch { background: linear-gradient(#0b0b16, #54263a 75%, #120914 0); }
+[data-look=light] .swatch { background: linear-gradient(#5b4a86, #ffa66b 75%, #8a4a72 0); }
+[data-look=auto] .swatch { background: linear-gradient(110deg, #ffa66b 50%, #15101f 0); }
+[data-look=type] .swatch { background: linear-gradient(#d90b16 20%, #fff3ec 0 55%, #d90b16 0); }
+[data-look=shelf] .swatch { background: linear-gradient(#0000 76%, #b87a41 0), linear-gradient(90deg, #1d4547 18%, #d90b16 0 34%, #5b24c9 0 62%, #ffc33d 0 78%, #1d4547 0); }
+[data-look=tuner] .swatch { background: radial-gradient(circle at 50% 50%, #e8551a 16%, #fff 18% 40%, #0000 42%), #c4c6bf; }
+[data-look=wall] .swatch { background: conic-gradient(#0d3a94 25%, #ffc33d 0 50%, #1fd162 0 75%, #d90b16 0); }
 
 #splash { position: fixed; z-index: 10; left: 0; top: 0; width: 100vw; height: 100vh; transform-origin: 0 0; display: none; place-items: center; overflow: hidden; will-change: transform; background-size: cover; background-position: center; }
 #hint { position: fixed; z-index: 11; left: 0; right: 0; bottom: calc(70 * var(--u)); text-align: center; font-size: calc(28 * var(--u)); font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .3s; }

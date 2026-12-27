@@ -56,12 +56,24 @@ const DARK_SKIES = {
 
 /* ---------- Appearance: dark unless changed in the menu ---------- */
 const LOOKS = { dark: 'Dark', light: 'Light', auto: 'Automatic' }; // automatic: dark from 5 pm to 9 am
+for (const k in SCENES) LOOKS[k] = SCENES[k].name; // the themes in themes.js
+const lookButtons = Object.entries(LOOKS).map(([id, name]) => {
+  const b = document.createElement('button');
+  b.dataset.look = id; b.setAttribute('role', 'menuitemradio');
+  b.innerHTML = '<i class="swatch"></i><span></span><svg class="tick-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  b.children[1].textContent = name;
+  return b;
+});
+$('#looks').append(...lookButtons);
 const query = new URLSearchParams(location.search);
 let look = [query.get('theme'), localStorage.getItem('look')].find((x) => x in LOOKS) || 'dark';
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 function applyLook() {
-  const h = new Date().getHours(), dark = look === 'dark' || (look === 'auto' && (h < 9 || h >= 17));
+  const h = new Date().getHours(), dark = look !== 'light' && (look !== 'auto' || h < 9 || h >= 17);
   $('#lookname').textContent = LOOKS[look];
+  for (const b of lookButtons) b.setAttribute('aria-checked', b.dataset.look === look);
+  if (look in SCENES) { enter(look); return false; }
+  if (wanted) { leave(); sky = ''; }
   if (document.documentElement.dataset.theme === (dark ? 'dark' : 'light')) return false;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   for (const t of tiles) dress(t.face, t.app);
@@ -129,15 +141,79 @@ const scrollY_ = new Spring(0, (y) => {
 const dim = new Spring(0, (v) => { $('#dim').style.opacity = v; $('#blur').style.opacity = 1 - v; }, 0.4);
 
 /* ---------- Clock ---------- */
+const skyNow = () => query.get('sky') in SKIES ? query.get('sky') : phase(new Date().getHours());
 function clock() {
   const now = new Date(), h = now.getHours();
   $('#clock').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   $('#date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   $('#greeting').textContent = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  const p = query.get('sky') in SKIES ? query.get('sky') : phase(h);
-  if (applyLook() || p !== sky) repaint(p);
+  const p = skyNow();
+  if ((applyLook() || p !== sky) && !(look in SCENES)) repaint(p);
+  tellTime();
   setTimeout(clock, 60000 - now % 60000 + 20);
 }
+
+/* ---------- The themes in themes.js. The tiles above stay as they are, hidden. ---------- */
+const root = $('#scene');
+let scene = null, wanted = ''; // wanted: the theme being shown, or loading
+const cellOf = (t) => scene ? scene.els[t.i] : t.el;
+function tellTime() {
+  if (!scene) return;
+  const now = new Date(), half = new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;
+  const short = now.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', hourCycle: half ? 'h12' : 'h23' }).replace(/[^\d:]/g, '');
+  $('#clock').textContent = scene.short ? short : now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  scene.time?.(short);
+}
+function fitScene() {
+  const u = unit();
+  Object.assign(root.style, { width: innerWidth / u + 'px', height: innerHeight / u + 'px', transform: `scale(${u})` });
+}
+async function enter(name) {
+  if (!tiles.length) document.documentElement.dataset.scene = name; // the apps are still loading
+  if (wanted === name || !tiles.length) return;
+  wanted = name;
+  const def = SCENES[name];
+  await Promise.all(def.fonts.map((f) => document.fonts.load(f).catch(() => {})));
+  if (wanted !== name) return; // changed again while the fonts loaded
+  const was = document.activeElement;
+  clearScene();
+  document.documentElement.dataset.scene = name;
+  document.documentElement.dataset.theme = 'dark';
+  fitScene();
+  const apps = tiles.map((t) => t.app), pals = apps.map(palette);
+  scene = { ...def, pals, ...def.build(root, apps, pals, status_) };
+  scene.els.forEach((el, i) => {
+    el.addEventListener('focus', () => select(i));
+    if (def.clickSelects) el.addEventListener('mousedown', (e) => e.preventDefault());
+    else el.addEventListener('pointermove', (e) => { if (moved(e) && !panelOpen && !isOpen() && document.activeElement !== el) focusTile(i); });
+    el.addEventListener('click', () => { if (def.clickSelects && lastTile !== i) focusTile(i); else open_(tiles[i]); });
+  });
+  tellTime();
+  scene.select(lastTile);
+  if (!panelOpen) focusTile(lastTile); else if (was !== document.activeElement) was.focus({ preventScroll: true });
+}
+function clearScene() {
+  if (!scene) return;
+  scene.leave?.();
+  $('#bar').append(status_); status_.removeAttribute('style');
+  root.replaceChildren(); root.removeAttribute('style');
+  scene = null;
+}
+function leave() {
+  clearScene(); wanted = '';
+  delete document.documentElement.dataset.scene; delete document.documentElement.dataset.theme;
+  $('#clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (!panelOpen && tiles.length) focusTile(lastTile);
+}
+function sceneMove(dx, dy) {
+  const at = document.activeElement, n = tiles.length;
+  if (at !== status_ && !at.classList.contains('cell')) return focusTile(lastTile);
+  const i = at === status_ ? n : lastTile, to = scene.next(i, dx, dy, lastTile);
+  if (to === n) return status_.focus({ preventScroll: true });
+  if (to >= 0) return focusTile(to);
+  if (i < n && !calm.matches) scene.bump(i).animate([{}, { translate: `${dx * 16}px ${dy * 12}px` }, {}], { duration: 260, easing: 'ease-out' }); // nothing further that way
+}
+status_.addEventListener('focus', () => scene?.select(tiles.length));
 
 /* ---------- Tiles ---------- */
 function dress(el, plain) {
@@ -195,6 +271,7 @@ function moved(e) { const m = e.clientX !== mx || e.clientY !== my; mx = e.clien
 // Lowers the other tiles itself: blur events don't fire while the window is unfocused.
 function select(i) {
   lastTile = i;
+  if (scene) return scene.select(i);
   for (const t of tiles) if (t.i !== i) t.rest();
   tiles[i].lift.to(1);
   reveal(i);
@@ -216,17 +293,28 @@ const grow = new Spring(0, (p) => {
   const r = current.rect, q = Math.max(0, Math.min(1, p)), W = innerWidth, H = innerHeight;
   const sx = (r.width + (W - r.width) * q) / W, sy = (r.height + (H - r.height) * q) / H;
   splash.style.transform = `translate(${r.left * (1 - q)}px,${r.top * (1 - q)}px) scale(${sx},${sy})`;
-  splash.style.borderRadius = `${26 * unit() * (1 - q) / sx}px / ${26 * unit() * (1 - q) / sy}px`;
+  splash.style.borderRadius = `${current.radius * (1 - q) / sx}px / ${current.radius * (1 - q) / sy}px`;
+  if (scene) splash.firstChild.style.opacity = Math.max(0, q * 2 - 1); // the name would look squashed any earlier
   splash.style.opacity = Math.min(1, q * 12);
   if (grow.target === 0 && q < .002) { splash.style.display = 'none'; current = null; }
 }, .42);
 function show(t) {
   if (isOpen()) return;
-  $('#hint').style.color = themed(t.app).color || '#fff';
+  $('#hint').style.color = scene ? scene.pals[t.i].on : themed(t.app).color || '#fff';
   $('#hint').classList.add('on');
   if (current?.t === t) { grow.to(1); return; } // caught while closing: turn around from here
+  if (scene) {
+    const p = scene.pals[t.i], from = scene.round || cellOf(t), rect = from.getBoundingClientRect();
+    if (lastTile !== t.i) scene.select(lastTile = t.i);
+    current = { t, rect, radius: scene.round ? rect.width / 2 : (scene.radius || 0) * unit() };
+    const m = make('span', 'big', t.app.name);
+    Object.assign(m.style, { color: p.on, fontFamily: scene.font || p.font, fontWeight: 800, fontSize: Math.min(220, 2600 / t.app.name.length) * unit() + 'px' });
+    splash.style.background = p.ground; splash.replaceChildren(m); splash.style.display = 'grid';
+    grow.set(0.001); grow.to(1);
+    return;
+  }
   t.lift.set(0); t.x.set(0); t.y.set(0);
-  current = { t, rect: t.el.getBoundingClientRect() };
+  current = { t, rect: t.el.getBoundingClientRect(), radius: 26 * unit() };
   t.lift.set(1);
   dress(splash, t.app);
   const mark = splash.querySelector('.mark');
@@ -267,25 +355,31 @@ let panelOpen = false;
 const sheet = new Spring(0, (p) => {
   panel.style.opacity = Math.max(0, Math.min(1, p));
   panel.style.transform = `scale(${.8 + .2 * p})`;
-  panel.style.visibility = p > .01 ? 'visible' : 'hidden';
+  panel.style.visibility = panelOpen || p > .01 ? 'visible' : 'hidden'; // hiding it for even one frame drops the focus
 }, .3);
-const items = () => [...panel.querySelectorAll('button:not([hidden])')];
+const items = () => [...panel.querySelectorAll('.page:not([hidden]) button:not([hidden])')];
+const inLooks = () => !$('#looks').hidden;
+function showLooks(on) {
+  $('#looks').hidden = !on; $('#menu').hidden = on;
+  (on ? lookButtons.find((b) => b.dataset.look === look) : $('#look')).focus({ preventScroll: true });
+}
 function togglePanel(on) {
   panelOpen = on; panel.inert = !on; status_.setAttribute('aria-expanded', on);
-  if (on) panel.style.visibility = 'visible';
+  if (on) { panel.style.visibility = 'visible'; $('#looks').hidden = true; $('#menu').hidden = false; }
   sheet.to(on ? 1 : 0); dim.to(on ? .45 : 0);
   (on ? items()[0] : status_).focus({ preventScroll: true });
+}
+function setLook(name) {
+  localStorage.setItem('look', look = name);
+  if (applyLook()) repaint(skyNow());
 }
 status_.addEventListener('click', () => togglePanel(!panelOpen));
 panel.addEventListener('pointermove', (e) => { const b = e.target.closest('button'); if (b && moved(e)) b.focus(); });
 panel.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'look') { // stays open so you can see each one
-    const all = Object.keys(LOOKS);
-    localStorage.setItem('look', look = all[(all.indexOf(look) + 1) % all.length]);
-    if (applyLook()) repaint(sky);
-    return;
-  }
+  if (b.id === 'look') return showLooks(true);
+  if (b.id === 'lookback') return showLooks(false);
+  if (b.dataset.look) return setLook(b.dataset.look); // stays open so you can try another
   togglePanel(false);
   try { await post('/api/power/' + b.dataset.power); } catch (err) { toast(err.message); }
 });
@@ -294,8 +388,9 @@ document.addEventListener('pointerdown', (e) => { if (panelOpen && !panel.contai
 /* ---------- Remote, keyboard and gamepad ---------- */
 function focusTile(i, dx = 0, dy = 0) {
   const t = tiles[i]; if (!t) return;
-  t.el.focus({ preventScroll: true });
+  cellOf(t).focus({ preventScroll: true });
   select(i);
+  if (scene) return;
   t.y.to(0, dx * 110); t.x.to(0, -dy * 90); // the tile leans in the direction you moved
 }
 function nudge(dx, dy) { const t = tiles[lastTile]; t.y.to(0, dx * 150); t.x.to(0, -dy * 120); }
@@ -304,8 +399,11 @@ function move(dx, dy) {
   if (panelOpen) {
     const l = items(), i = l.indexOf(document.activeElement);
     if (dy) l[Math.max(0, Math.min(l.length - 1, i + dy))].focus();
+    else if (dx > 0 && l[i]?.id === 'look') showLooks(true);
+    else if (dx < 0 && inLooks()) showLooks(false);
     return;
   }
+  if (scene) return sceneMove(dx, dy);
   if (document.activeElement === status_) { if (dy > 0) focusTile(lastTile, 0, 1); return; }
   if (!document.activeElement.classList.contains('tile')) return focusTile(lastTile);
   const col = lastTile % COLS, next = lastTile + dx + dy * COLS;
@@ -319,7 +417,7 @@ function move(dx, dy) {
 }
 function back() {
   if (isOpen()) { post('/api/home').catch(() => {}); return; }
-  if (panelOpen) togglePanel(false); else focusTile(0);
+  if (panelOpen && inLooks()) showLooks(false); else if (panelOpen) togglePanel(false); else focusTile(0);
 }
 const press = () => { if (!isOpen()) document.activeElement.click(); };
 const KEYS = { ArrowLeft: () => move(-1, 0), ArrowRight: () => move(1, 0), ArrowUp: () => move(0, -1), ArrowDown: () => move(0, 1), Escape: back, Backspace: back, BrowserBack: back, GoBack: back };
@@ -351,7 +449,7 @@ addEventListener('gamepadconnected', () => { if (!padLoop) pads(); });
 
 /* ---------- Start ---------- */
 let resizeTimer;
-addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { paint(sky); reveal(lastTile); }, 120); });
+addEventListener('resize', () => { if (scene) fitScene(); clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (scene) return; paint(sky); reveal(lastTile); }, 120); });
 // Chrome may hand focus back to the page body when an app window closes.
 addEventListener('focus', () => { if (document.activeElement === document.body) focusTile(lastTile); });
 (async () => {
@@ -362,7 +460,8 @@ addEventListener('focus', () => { if (document.activeElement === document.body) 
     grid.append(...tiles.map((t) => t.el));
     $('#exit').hidden = c.kiosk;
     if (c.warning) toast(c.warning);
-    focusTile(0);
+    applyLook();
+    if (!wanted) focusTile(0);
     listen();
   } catch (e) { toast('Media Box could not load your apps. ' + e.message); }
 })();

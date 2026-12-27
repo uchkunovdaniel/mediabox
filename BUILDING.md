@@ -100,7 +100,8 @@ Media Box is one small Go program with no outside libraries.
 | File | Purpose |
 |---|---|
 | `apps.json` | The standard list of apps |
-| `ui/` | The home screen: layout, themes and animation |
+| `ui/` | The home screen: layout and animation |
+| `ui/themes.js`, `ui/themes.css`, `ui/fonts/` | Big Type, The Shelf, The Tuner and Colour Wall |
 | `main.go`, `server.go` | Start-up and the local server |
 | `browser.go` | Finding Chrome or Edge, opening and closing apps |
 | `config.go` | Reading and checking `apps.json` |
@@ -113,7 +114,7 @@ Run the home screen in any browser, with its own settings folder:
 
     go run . -no-browser -config ./dev-config
 
-Then open <http://127.0.0.1:47800>. Add `?theme=light` or `?sky=night` to preview a look (`dawn`, `day`, `dusk` or `night`). Choosing a tile here opens a real full-screen browser window.
+Then open <http://127.0.0.1:47800>. Add `?theme=light` or `?sky=night` to preview a look (`dawn`, `day`, `dusk` or `night`). The other themes are `type`, `shelf`, `tuner` and `wall`. Choosing a tile here opens a real full-screen browser window.
 
 Run the tests:
 

@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -114,5 +116,22 @@ func TestRunner(t *testing.T) {
 	r.Close() // harmless when nothing is open
 	if err := r.Open(App{ID: "c", Name: "C", Command: []string{"no-such-program"}}); err == nil {
 		t.Fatal("missing program should fail")
+	}
+}
+
+// Every font named in themes.css must be built into the program.
+func TestFonts(t *testing.T) {
+	css, err := uiFiles.ReadFile("ui/themes.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	refs := regexp.MustCompile(`url\((fonts/[^)]+)\)`).FindAllSubmatch(css, -1)
+	if len(refs) != 16 {
+		t.Errorf("themes.css names %d font files, want 16", len(refs))
+	}
+	for _, r := range refs {
+		if b, err := uiFiles.ReadFile("ui/" + string(r[1])); err != nil || !bytes.HasPrefix(b, []byte("wOF2")) {
+			t.Errorf("%s: missing or not a font (%v)", r[1], err)
+		}
 	}
 }

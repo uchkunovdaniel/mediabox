@@ -50,7 +50,15 @@ A gamepad works on the home screen. The streaming sites are made for a mouse, so
 
 ## Appearance
 
-Media Box starts in the dark theme. Choose **Appearance** in the clock menu to switch between Dark, Light and Automatic (dark from 5 pm to 9 am).
+Media Box starts in the dark theme. To change it, open the clock menu, choose **Appearance**, and pick from the list. The menu stays open so you can try a few, and your choice is remembered.
+
+- **Dark**, **Light** and **Automatic** (dark from 5 pm to 9 am)
+- **Big Type**: one app at a time, its name as wide as the screen
+- **The Shelf**: apps are cases on a shelf, and the one you pick slides out
+- **The Tuner**: turn a dial to choose, and read the time in the speaker holes
+- **Colour Wall**: blocks of colour that grow when you reach them
+
+![Big Type, The Shelf, The Tuner and Colour Wall](themes.png)
 
 ## Add, remove or reorder apps
 
@@ -63,13 +71,13 @@ The first five apps sit in the dock. A new one needs only this:
 
     { "id": "plex", "name": "Plex", "url": "https://app.plex.tv" }
 
-To give an app different colours in the dark theme, add `"dark": { "color": "#fff", "background": "#111" }`.
+To give an app different colours in the dark theme, add `"dark": { "color": "#fff", "background": "#111" }`. Big Type, The Shelf and Colour Wall take the first `#` colour in `background` for apps you add; the standard apps have their own colours there.
 
-For your own artwork, put a 16:9 picture in the `art` folder beside that file and add `"image": "plex.png"`. To open an installed program instead of a website, use `"command": ["program", "option"]`.
+For your own artwork, put a 16:9 picture in the `art` folder beside that file and add `"image": "plex.png"`. Pictures show in Dark, Light and Automatic. To open an installed program instead of a website, use `"command": ["program", "option"]`.
 
 ## Licence
 
-[MIT](LICENSE). You can use, change and share the code.
+[MIT](LICENSE). You can use, change and share the code. The bundled fonts have their own open licence, the [SIL Open Font License](ui/fonts/LICENSES.txt).
 
 ## Names and logos
 
