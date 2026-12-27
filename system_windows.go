@@ -54,7 +54,7 @@ type winMsg struct {
 	private        uint32
 }
 
-// watchHomeKey registers F1, Ctrl+Alt+H and the remote's Home button system-wide.
+// watchHomeKey registers F9, Ctrl+Alt+H and the remote's Home button system-wide.
 func watchHomeKey(home func()) {
 	go func() {
 		runtime.LockOSThread()
@@ -62,7 +62,7 @@ func watchHomeKey(home func()) {
 		register := user32.NewProc("RegisterHotKey")
 		getMessage := user32.NewProc("GetMessageW")
 		const alt, ctrl, noRepeat, wmHotkey = 0x1, 0x2, 0x4000, 0x0312
-		for i, k := range [][2]uintptr{{noRepeat, 0x70}, {alt | ctrl | noRepeat, 'H'}, {noRepeat, 0xAC}} {
+		for i, k := range [][2]uintptr{{noRepeat, 0x78}, {alt | ctrl | noRepeat, 'H'}, {noRepeat, 0xAC}} {
 			if r, _, err := register.Call(0, uintptr(i+1), k[0], k[1]); r == 0 {
 				log.Printf("home key %d unavailable: %v", i+1, err)
 			}

@@ -41,7 +41,7 @@ If you also use the laptop as a normal computer, run this instead:
 
     sudo bash mediabox-setup --desktop-app
 
-Media Box appears in your app menu with its own icon and opens in a window. The laptop starts as usual, and your sign-in screen and lid settings stay as they are. Services open in their own window: close it to come back. F1 and Home don't work in this mode.
+Media Box appears in your app menu with its own icon and opens in a window. The laptop starts as usual, and your sign-in screen and lid settings stay as they are. Services open in their own window: close it to come back. To use a key instead, open your desktop's keyboard settings and add a shortcut, such as F9, for the command `mediabox home`.
 
 To switch either way later, run `sudo mediabox-setup` with or without `--desktop-app`, then restart. Your apps and sign-ins are kept.
 
@@ -58,7 +58,7 @@ It opens at every sign-in; add `-NoAutostart` to stop that. Windows may warn tha
 | Press | To |
 |---|---|
 | Arrows, Enter | Move and open |
-| F1, Ctrl+Alt+H, or Home on a remote | Close the app and go home (in the Linux desktop app, close the window instead) |
+| F9, Ctrl+Alt+H, or Home on a remote | Close the app and go home (in the Linux desktop app, close the window, or add your own key) |
 | Up from the top row | Reach the clock menu: appearance, sleep, restart, shut down |
 | Volume keys | Change the volume |
 | Ctrl+Alt+S (Linux) | Choose the sound output |

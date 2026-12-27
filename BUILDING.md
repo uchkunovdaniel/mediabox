@@ -72,7 +72,7 @@ On GNOME, it also changes the sign-in screen from GDM to LightDM, which Media Bo
 
 If it warns that a Wi-Fi password is saved only for your desktop, follow the steps it shows before you restart. Otherwise Media Box would start without internet.
 
-With `--desktop-app`, you can skip the restart: open Media Box from your app menu. Services open in their own window, and closing it brings you back. F1 and Home don't work in this mode. To switch later, run the installer again with or without the option, then restart.
+With `--desktop-app`, you can skip the restart: open Media Box from your app menu. Services open in their own window, and closing it brings you back. To use a key instead, open your desktop's keyboard settings and add a shortcut, such as F9, for the command `mediabox home`. To switch later, run the installer again with or without the option, then restart.
 
 **To update later**, run `sudo mediabox-setup --update` and restart. It downloads only Media Box, about 4 MB, and keeps your set-up. Chrome and Debian update with `sudo apt update && sudo apt full-upgrade`. To remove Media Box, run `sudo mediabox-setup --uninstall`.
 
@@ -81,7 +81,7 @@ With `--desktop-app`, you can skip the restart: open Media Box from your app men
 1. Plug in the HDMI cable, then restart: `sudo reboot`.
 2. Media Box should appear on the TV, with sound through the TV.
 3. Open each service once and sign in. It stays signed in.
-4. Press F1, or Home on the remote, to come back.
+4. Press F9, or Home on the remote, to come back.
 
 Closing the lid doesn't turn the laptop off. Leave space around it so it can cool.
 

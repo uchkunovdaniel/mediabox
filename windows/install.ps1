@@ -21,5 +21,5 @@ $startup = [Environment]::GetFolderPath('Startup')
 if ($NoAutostart) { Remove-Item (Join-Path $startup 'Media Box.lnk') -ErrorAction SilentlyContinue }
 else { Add-Shortcut $startup }
 
-Write-Host 'Media Box is installed. Opening it now. Press F1 inside any app to come back home.'
+Write-Host 'Media Box is installed. Opening it now. Press F9 inside any app to come back home.'
 Start-Process $exe

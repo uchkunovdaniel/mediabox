@@ -3,6 +3,8 @@
   <focus><focusNew>yes</focusNew><focusLast>yes</focusLast></focus>
   <desktops><number>1</number><popupTime>0</popupTime></desktops>
   <keyboard>
+    <keybind key="F9"><action name="Execute"><command>mediabox home</command></action></keybind>
+    <!-- F1 was the key before 0.1.10. Without this line it would open Chrome's help page. -->
     <keybind key="F1"><action name="Execute"><command>mediabox home</command></action></keybind>
     <keybind key="XF86HomePage"><action name="Execute"><command>mediabox home</command></action></keybind>
     <keybind key="C-A-h"><action name="Execute"><command>mediabox home</command></action></keybind>
