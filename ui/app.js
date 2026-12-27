@@ -87,12 +87,14 @@ function present(i, now) {
   const own = !t.photo && logo(themed(t.app), 100000, 760);
   name.style.fontSize = '';
   if (own) name.innerHTML = own; else name.textContent = t.photo ? '' : t.app.label || t.app.name;
+  if (t.app.icon) name.prepend(icon(t.app));
   if (!own) for (let size = 156; size > 84 && (name.scrollWidth > name.clientWidth || name.offsetHeight > 330 * unit()); size -= 8) name.style.fontSize = size * unit() + 'px';
   if (!old || calm.matches) { while ($('#posters').children.length > 1) $('#posters').firstChild.remove(); return; }
   const last = t.big, ease = 'cubic-bezier(.16,1,.3,1)';
   last.animate([{ clipPath: forward ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: 520, easing: ease }).onfinish = () => { while (last.previousSibling) last.previousSibling.remove(); };
   name.animate([{ transform: `translateX(${(forward ? 60 : -60) * unit()}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: ease });
 }
+const icon = (app) => { const i = make('img', 'icon'); i.alt = ''; i.src = app.icon; i.onerror = () => i.remove(); return i; }; // web apps installed from the browser
 const picture = (app) => `url("/art/${encodeURIComponent(app.image)}") center/cover`;
 
 /* ---------- Clock ---------- */
@@ -173,6 +175,7 @@ function dress(t) {
   t.poster = poster(app, t.i);
   const name = document.createElement('span'), own = logo(app, 11000, 206);
   name.className = 'mark'; if (own) name.innerHTML = own; else name.textContent = app.label || app.name;
+  if (app.icon) { name.classList.add('with-icon'); name.replaceChildren(icon(app), make('span', '', name.textContent)); }
   face.style.background = t.poster.ground; face.style.color = t.poster.on;
   face.replaceChildren(name);
   if (app.image) { // your own picture replaces the drawing once it has loaded
@@ -290,8 +293,31 @@ function listen() {
   events.onmessage = (e) => {
     const id = JSON.parse(e.data);
     if (id) { wasOpen = true; const t = tiles.find((x) => x.app.id === id); if (t) show(t); }
-    else if (wasOpen) { wasOpen = false; hide(); }
+    else if (wasOpen) { wasOpen = false; hide(); refresh(); }
   };
+  addEventListener('focus', refresh);
+}
+// Apps installed or removed in the browser show up as soon as you are home again.
+let known = '', asking = false;
+async function refresh() {
+  if (asking) return;
+  asking = true;
+  try {
+    const { apps } = await (await fetch('/api/config')).json();
+    while (current && !isOpen()) await new Promise((r) => setTimeout(r, 100)); // still sliding back
+    if (isOpen() || JSON.stringify(apps) === known) return;
+    const at = tiles[lastTile]?.app.id, inPanel = panelOpen || document.activeElement === status_;
+    clearScene(); wanted = ''; shown = null;
+    fill(apps);
+    lastTile = Math.max(0, tiles.findIndex((t) => t.app.id === at));
+    applyLook();
+    if (!wanted) { present(lastTile, true); if (!inPanel) focusTile(lastTile); }
+  } catch { /* the next return home tries again */ } finally { asking = false; }
+}
+function fill(apps) {
+  known = JSON.stringify(apps);
+  tiles = apps.map(makeTile);
+  grid.replaceChildren(...tiles.map((t) => t.el));
 }
 let toastTimer;
 function toast(text) {
@@ -434,8 +460,7 @@ addEventListener('focus', () => { if (document.activeElement === document.body) 
   clock();
   try {
     const c = await (await fetch('/api/config')).json();
-    tiles = c.apps.map(makeTile);
-    grid.append(...tiles.map((t) => t.el));
+    fill(c.apps);
     $('#exit').hidden = c.kiosk;
     $('[data-power=sleep]').hidden = !c.canSleep;
     if (c.closeToReturn) $('#hint').textContent = 'Close the window to come back';

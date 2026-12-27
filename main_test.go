@@ -55,6 +55,7 @@ func TestGuard(t *testing.T) {
 }
 
 func TestConfig(t *testing.T) {
+	t.Setenv("XDG_DATA_HOME", t.TempDir()) // not the web apps of whoever runs this
 	dir := t.TempDir()
 	c, err := loadConfig(dir)
 	if err != nil || len(c.Apps) != 11 {

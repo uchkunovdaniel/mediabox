@@ -26,6 +26,11 @@ type App struct {
 	Background string   `json:"background,omitempty"`
 	Image      string   `json:"image,omitempty"` // file name inside the "art" folder
 	Dark       *Look    `json:"dark,omitempty"`  // replaces color and background in the dark theme
+
+	// Only for web apps installed from the browser (see installed.go).
+	Icon     string `json:"icon,omitempty"`
+	iconFile string
+	launcher []string
 }
 
 type Look struct {
@@ -37,6 +42,8 @@ type Config struct {
 	Browser      string   `json:"browser,omitempty"`      // full path, when auto-detection is wrong
 	BrowserFlags []string `json:"browserFlags,omitempty"` // extra flags for streaming apps
 	Apps         []App    `json:"apps"`
+
+	InstalledApps *bool `json:"installedApps,omitempty"` // false: don't show web apps installed from the browser
 }
 
 func (c *Config) find(id string) (App, bool) {
@@ -127,8 +134,10 @@ func loadConfig(dir string) (*Config, error) {
 	c, err := parseConfig(b)
 	if err != nil {
 		fallback, _ := parseConfig(defaultConfig)
+		withInstalled(fallback, dataDir())
 		return fallback, fmt.Errorf("apps.json has a mistake (%w). Showing the standard apps", err)
 	}
 	refreshLooks(c)
+	withInstalled(c, dataDir())
 	return c, nil
 }

@@ -134,6 +134,7 @@ Media Box is one small Go program with no outside libraries.
 | `main.go`, `server.go` | Start-up and the local server |
 | `browser.go` | Finding Chrome or Edge, opening and closing apps |
 | `config.go` | Reading and checking `apps.json` |
+| `installed.go` | Finding web apps installed from Chrome (Linux) |
 | `linux/mediabox-setup` | Downloads a release, then installs, updates or removes it |
 | `VERSION` | The version number. Releases are tagged with it, with a `v` in front |
 | `remote.go`, `qr.go` | Pairing and talking to the iPhone app |

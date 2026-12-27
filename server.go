@@ -81,6 +81,7 @@ func (s *Server) handler() http.Handler {
 	mux.Handle("GET /", http.FileServerFS(ui))
 	mux.Handle("GET /art/", http.StripPrefix("/art/", http.FileServer(http.Dir(filepath.Join(s.dir, "art")))))
 	mux.HandleFunc("GET /api/config", s.config)
+	mux.HandleFunc("GET /api/icon/{id}", s.icon)
 	mux.HandleFunc("GET /api/events", s.events)
 	mux.HandleFunc("POST /api/open/{id}", func(w http.ResponseWriter, r *http.Request) { reply(w, s.openApp(r.PathValue("id"))) })
 	mux.HandleFunc("POST /api/remote/{action}", s.phones)
@@ -135,6 +136,7 @@ func (s *Server) config(w http.ResponseWriter, _ *http.Request) {
 		reply(w, err)
 		return
 	}
+	paint(c.Apps)
 	out := map[string]any{"apps": c.Apps, "kiosk": os.Getenv("MEDIABOX_KIOSK") == "1", "canSleep": canSleep(),
 		"closeToReturn": s.runner.windowed && runtime.GOOS != "windows"} // no Home key on a normal Linux desktop
 	if err != nil {
@@ -142,6 +144,16 @@ func (s *Server) config(w http.ResponseWriter, _ *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(out)
+}
+
+func (s *Server) icon(w http.ResponseWriter, r *http.Request) {
+	if c, _ := loadConfig(s.dir); c != nil {
+		if a, ok := c.find(r.PathValue("id")); ok && a.iconFile != "" {
+			http.ServeFile(w, r, a.iconFile)
+			return
+		}
+	}
+	http.NotFound(w, r)
 }
 
 var errNoApp = errors.New("that app is not in apps.json")

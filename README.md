@@ -106,6 +106,16 @@ It gets a simple poster of its own. To choose the colour, add `"background": "#0
 
 For your own artwork, put a 16:9 picture in the `art` folder beside that file and add `"image": "plex.png"`. Pictures show in Dark, Light and Automatic. To open an installed program instead of a website, use `"command": ["program", "option"]`.
 
+### Web apps installed from Chrome
+
+On Linux, web apps you install in Chrome appear on the home screen by themselves, with their own icons:
+
+1. Open **Browser** on the home screen and go to the site.
+2. In Chrome's ⋮ menu, choose **Cast, Save and Share**, then **Install page as app**.
+3. Press Home. The app is after the others.
+
+Uninstall it in Chrome to remove it. An app with the same name as one in `apps.json` isn't shown twice. To turn this off, add `"installedApps": false,` before `"apps"` in `apps.json`.
+
 ## Licence
 
 [MIT](LICENSE). You can use, change and share the code. The bundled fonts have their own open licence, the [SIL Open Font License](ui/fonts/LICENSES.txt).

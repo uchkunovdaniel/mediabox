@@ -339,6 +339,7 @@ func (r *Remote) serve(raw net.Conn, cert tls.Certificate) {
 		Name       string `json:"name"`
 		Background string `json:"background,omitempty"`
 	}
+	paint(cfg.Apps)
 	apps := []app{}
 	for _, a := range cfg.Apps {
 		apps = append(apps, app{a.ID, a.Name, a.Background})

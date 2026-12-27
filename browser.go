@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sync"
 	"time"
 )
@@ -70,11 +71,25 @@ func appFlags(profile string, a App, extra []string, windowed bool) []string {
 	if a.Tabs {
 		return append(f, "--start-maximized", a.URL)
 	}
-	show := "--kiosk"
+	return append(f, showFlag(windowed), "--autoplay-policy=no-user-gesture-required", "--app="+a.URL)
+}
+
+func showFlag(windowed bool) string {
 	if windowed {
-		show = "--start-maximized"
+		return "--start-maximized"
 	}
-	return append(f, show, "--autoplay-policy=no-user-gesture-required", "--app="+a.URL)
+	return "--kiosk"
+}
+
+// installedFlags starts a web app the way its menu entry does, so it keeps the
+// sign-ins of the browser profile it was installed in.
+func installedFlags(profile string, a App, extra []string, windowed bool) []string {
+	f := slices.Clone(a.launcher[1:])
+	if slices.Contains(f, "--user-data-dir="+profile) { // installed from the Browser tile
+		f = append(f, baseFlags(profile)[1:]...)
+		f = append(f, extra...)
+	}
+	return append(f, showFlag(windowed), "--autoplay-policy=no-user-gesture-required")
 }
 
 // Runner keeps at most one streaming app open, which matters on old hardware.
@@ -113,6 +128,9 @@ func (r *Runner) Open(a App) error {
 		if p, err := exec.LookPath(a.Command[0]); err == nil {
 			cmd, native = exec.Command(p, a.Command[1:]...), true
 		}
+	}
+	if len(a.launcher) > 0 {
+		cmd = exec.Command(a.launcher[0], installedFlags(r.profile, a, r.extra, r.windowed)...)
 	}
 	if cmd == nil {
 		if a.URL == "" {
